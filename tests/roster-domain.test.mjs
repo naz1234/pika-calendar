@@ -256,6 +256,8 @@ test("infers both variants of every extension from its distinguishing time", () 
     ["L EX", ["15:00", "03:00"], "late-ex-finish"],
     ["N EX", ["19:00", "07:00"], "night-ex-start"],
     ["N EX", ["23:00", "11:00"], "night-ex-finish"],
+    ["LX-DC", ["15:00", "03:00"], "late-ex-finish"],
+    ["NX-DC", ["23:00", "11:00"], "night-ex-finish"],
   ];
 
   for (const [rawCode, times, expected] of cases) {
@@ -284,6 +286,8 @@ test("does not guess an extension when its direction is missing or contradictory
     { rawCode: "L EX", times: ["11:00", "03:00"] },
     { rawCode: "N EX", times: [] },
     { rawCode: "N EX", times: ["19:00", "11:00"] },
+    { rawCode: "LX-DC", times: ["15:00"] },
+    { rawCode: "NX-DC", times: [] },
   ]) {
     const result = inferRosterChoice(input);
     assert.equal(result.choice, "");

@@ -122,6 +122,22 @@ test("recovers IVU's uniquely truncated 03:00 extension marker", () => {
   assert.deepEqual(observations[14].times, ["15:00"], "does not guess other incomplete times");
 });
 
+test("reads IVU Late and Night extension codes with next-day finish times", () => {
+  const observations = parseIvuPlanTextItems(
+    augustFixture(new Map([
+      [22, ["✓ NX-DC", "23:00", "11:00+"]],
+      [31, ["✓ LX-DC", "15:00", "03:00+"]],
+    ])),
+    2026,
+    7,
+  );
+
+  assert.equal(observations[21].rawCode, "NX-DC");
+  assert.deepEqual(observations[21].times, ["23:00", "11:00"]);
+  assert.equal(observations[30].rawCode, "LX-DC");
+  assert.deepEqual(observations[30].times, ["15:00", "03:00"]);
+});
+
 test("recovers a Night RDOT code truncated after a trailing separator", () => {
   const observations = parseIvuPlanTextItems(
     augustFixture(new Map([

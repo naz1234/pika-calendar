@@ -33,7 +33,7 @@ function normalizedCode(value: string) {
     .replace(/\s+/g, " ")
     .replace(/[-/]+\s*$/g, "")
     .trim();
-  const match = normalized.match(/(?:^|\s)(AL|SL|WR|[ELN]3\s*[-/]?\s*D[C0]|[ELN]\s*[-/]?\s*(?:EX|RD))(?:$|\s)/);
+  const match = normalized.match(/(?:^|\s)(AL|SL|WR|(?:[ELN]3|[LN]X)\s*[-/]?\s*D[C0]|[ELN]\s*[-/]?\s*(?:EX|RD))(?:$|\s)/);
   return match?.[1].trim().replace(/\s+/g, " ") ?? "";
 }
 

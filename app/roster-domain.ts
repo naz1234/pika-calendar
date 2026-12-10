@@ -219,6 +219,9 @@ export function normalizeRosterCode(rawCode: string): string {
   const standard = compact.match(/([ELN])3[D0O][C0O]/u);
   if (standard) return `${standard[1]}3-DC`;
 
+  const ivuExtension = compact.match(/^([LN])X[D0O][C0O]$/u);
+  if (ivuExtension) return `${ivuExtension[1]}X-DC`;
+
   // A small checkmark followed by L3-DC can be read as 7130C: the checkmark
   // becomes 7, L becomes 1, and D becomes 0. Keep this correction narrow so
   // unrelated or ambiguous roster codes still require manual review.
@@ -480,8 +483,8 @@ export function inferRosterChoice({
   if (code === "N RD") return { choice: "night-rdot", warning: "" };
 
   if (code === "E EX") return inferExtension("early", extractedTimes);
-  if (code === "L EX") return inferExtension("late", extractedTimes);
-  if (code === "N EX") return inferExtension("night", extractedTimes);
+  if (code === "L EX" || code === "LX-DC") return inferExtension("late", extractedTimes);
+  if (code === "N EX" || code === "NX-DC") return inferExtension("night", extractedTimes);
 
   return {
     choice: "",
