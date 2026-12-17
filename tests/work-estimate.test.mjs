@@ -157,7 +157,7 @@ test("a manual anchor handles an empty calendar and rolls over leap day and New 
 
 test("Work Estimate uses Work's date and shift styles without adding an editable event", async () => {
   const model = buildWorkEstimate([event(0, "early-ex-finish"), event(1, "night-rdot")], anchor);
-  const planner = { model, range: range(2, 3), selected: date(2), picking: null };
+  const planner = { model, range: range(4, 5), selected: date(2), picking: null };
   for (const [index, code, modified] of [[0, "E–EXT", true], [1, "N–RDOT", true], [2, "ES", false], [6, "RD", false]]) {
     const cell = renderToStaticMarkup(React.createElement(EstimateCell, { planner, date: date(index), current: true }));
     assert.match(cell, /class="day-number"/);
@@ -170,6 +170,21 @@ test("Work Estimate uses Work's date and shift styles without adding an editable
   assert.doesNotMatch(joined, />ES</);
   const styles = await readFile(new URL("../app/work-estimate.css", import.meta.url), "utf8");
   assert.doesNotMatch(styles, /\.(?:day-number|mobile-event-code|event-title|estimate-code)\b/);
+});
+
+test("saved and previewed annual leave put AL in the main slot and the shift in the corner", () => {
+  const model = buildWorkEstimate([event(0, "al"), event(1, "sl"), event(2, "night-rdot")], anchor);
+  const planner = { model, range: range(2, 20), selected: date(16), picking: null };
+  const renderDay = (i) => renderToStaticMarkup(React.createElement(EstimateCell, { planner, date: date(i), current: true }));
+  for (const [index, code] of [[0, "ES"], [2, "N–RDOT"], [6, "RD"], [8, "NS"], [16, "LS"]]) {
+    const cell = renderDay(index);
+    assert.ok(cell.includes(`class="estimate-marker${code.length > 2 ? " is-long" : ""}">${code}</span>`));
+    assert.match(cell, /class="event-chip shift-event"><span class="estimate-al">AL<\/span>/);
+    assert.doesNotMatch(cell, /mobile-event-code|event-title/);
+  }
+  assert.match(renderDay(16), /Annual leave preview, Estimated, Late, 15:00–23:30/);
+  assert.match(renderDay(1), /class="estimate-marker">SL<\/span>/);
+  assert.doesNotMatch(renderDay(21), /estimate-marker|estimate-al/);
 });
 
 test("rendered planner shows recorded and estimated dates, actual hours, and an overnight warning", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type KeyboardEvent } from "react";
-import { rosterShiftTone } from "./roster-domain";
+import { mobileEventCode, rosterShiftTone } from "./roster-domain";
 import type { CalendarEventRecord } from "./roster-merge";
 import { ShiftLabel } from "./shift-label";
 import {
@@ -117,13 +117,14 @@ export function EstimateCell({ planner, date, current, today, outside, onKeyDown
   const { model, range, selected, picking, selectDay } = planner;
   const day = model.day(date);
   const inside = !!range.start && date >= range.start && date <= (range.end || range.start);
-  const marker = inside ? "AL" : day.absence;
+  const annualLeave = inside || day.absence === "AL";
+  const marker = annualLeave ? (day.shift ? mobileEventCode(day.shift.title) : "?") : day.absence;
   const active = selected === date;
   const classes = [
     "day-cell estimate-day" + tone(day),
     day.source === "Estimated" && "is-projection",
     outside && "outside", today && "today", active && "selected",
-    marker && "has-leave", inside && "in-preview",
+    marker && "has-leave", annualLeave && "annual-leave", inside && "in-preview",
     inside && (date === range.start || date === range.end) && "leave-edge",
   ].filter(Boolean).join(" ");
   const label = [dateText(date, true), inside ? "Annual leave preview" : day.absence,
@@ -139,7 +140,7 @@ export function EstimateCell({ planner, date, current, today, outside, onKeyDown
         {marker && <span className={"estimate-marker" + (marker.length > 2 ? " is-long" : "")}>{marker}</span>}
         <span className="cell-events" aria-hidden="true">
           <span className="event-chip shift-event">
-            <ShiftLabel title={day.shift?.title} />
+            {annualLeave ? <span className="estimate-al">AL</span> : <ShiftLabel title={day.shift?.title} />}
             {day.shift && !day.shift.allDay && (
               <span className="estimate-clock">{day.shift.startTime}–{day.shift.endTime}{day.shift.endsNextDay && "+"}</span>
             )}

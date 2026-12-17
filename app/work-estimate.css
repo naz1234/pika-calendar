@@ -51,18 +51,28 @@
 
 .estimate-day.leave-edge { border-color: var(--leave-band); }
 
+.estimate-al {
+  color: var(--leave-ink);
+  font-size: 0.86rem;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
 .estimate-marker {
   position: absolute;
   right: 6px;
   top: 6px;
   padding: 2px 4px;
   border-radius: 5px;
-  background: color-mix(in srgb, var(--leave-band) 14%, var(--surface));
+  background: color-mix(in srgb, currentColor 14%, var(--surface));
   color: var(--leave-ink);
   font-size: 0.66rem;
   font-weight: 850;
   line-height: 1.1;
 }
+
+.annual-leave .estimate-marker { color: var(--estimate-ink); }
 
 .estimate-legend, .estimate-key, .estimate-key span, .estimate-action,
 .estimate-selected > div, .estimate-heading, .estimate-input,
@@ -217,10 +227,19 @@
 
 @media (min-width: 900px) {
   .calendar-app[data-calendar="estimate"] .month-swipe-panel { overflow-y: auto; }
-  .calendar-app[data-calendar="estimate"] .month-card { grid-template-rows: 36px minmax(0, 1fr) auto; min-height: 469px; }
+  .calendar-app[data-calendar="estimate"] .month-card {
+    --minimum-week-height: 64px;
+    grid-template-rows: 36px minmax(0, 1fr) auto;
+    min-height: calc(36px + 6 * var(--minimum-week-height) + 49px);
+  }
   .calendar-app[data-calendar="estimate"] .month-grid { grid-template-rows: repeat(6, minmax(0, 1fr)); }
   .estimate-legend { font-size: 0.76rem; font-weight: 650; color: var(--muted-strong); }
   .estimate-heading h2 { font-size: 1.05rem; letter-spacing: -0.025em; }
+}
+
+@media (min-width: 1180px) {
+  /* The wide Work layout starts its shift labels lower in each tile. */
+  .calendar-app[data-calendar="estimate"] .month-card { --minimum-week-height: 72px; }
 }
 
 @media (min-width: 1120px) and (min-height: 720px) {
@@ -264,6 +283,7 @@
   .estimate-key span { gap: 4px; }
   .estimate-key i { width: 10px; height: 10px; border-radius: 3px; }
   .estimate-action { min-height: 36px; padding: 0 11px; font-size: 0.72rem; }
+  .estimate-al { font-size: 0.67rem; }
   .estimate-marker { right: 3px; top: 4px; padding: 1px 2px; font-size: 0.55rem; }
   .estimate-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .estimate-result { display: flex; flex-direction: column; }
@@ -271,7 +291,14 @@
 }
 @media (max-width: 480px) {
   .estimate-marker { right: 2px; padding: 0; top: 6px; background: none; font-size: 0.48rem; }
-  .estimate-marker.is-long { font-size: 0.4rem; top: 2px; right: 1px; }
+  .estimate-marker.is-long {
+    top: 3px;
+    right: 1px;
+    max-width: calc(100% - 21px);
+    font-size: 0.4rem;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
   .estimate-duty-heading { flex-wrap: wrap; gap: 2px 6px; }
   .estimate-key { gap: 7px; }
   .estimate-legend { padding-inline: 1px; }
