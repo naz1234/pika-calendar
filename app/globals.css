@@ -229,7 +229,7 @@ textarea:focus-visible {
 .topbar {
   position: relative;
   z-index: 20;
-  overflow: hidden;
+  overflow: clip;
   isolation: isolate;
   margin: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
   padding: 16px 12px 14px;
@@ -427,7 +427,7 @@ textarea:focus-visible {
 
 .calendar-switcher {
   display: grid;
-  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 2px;
   width: 100%;
   padding: 4px;
@@ -437,7 +437,7 @@ textarea:focus-visible {
 }
 
 .calendar-switcher[data-has-calculator="false"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr);
 }
 
 .calendar-switcher button {
@@ -3372,6 +3372,17 @@ textarea:focus-visible {
   clip: rect(0, 0, 0, 0) !important;
   white-space: nowrap !important;
   border: 0 !important;
+}
+
+@media (max-width: 511px) {
+  .calendar-switcher button {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 44px;
+    padding: 3px 1px;
+    font-size: clamp(0.6rem, 2.82vw, 0.75rem);
+    line-height: 1.2;
+  }
 }
 
 @media (min-width: 540px) {
