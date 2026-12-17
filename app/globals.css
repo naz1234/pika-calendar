@@ -993,6 +993,7 @@ textarea:focus-visible {
 }
 
 .summary-mobile .monthly-summary-heading h2,
+.estimate-heading h2,
 .salary-calculator-dialog .dialog-header h2,
 .roster-archive-dialog .dialog-header h2 {
   margin-top: 7px;

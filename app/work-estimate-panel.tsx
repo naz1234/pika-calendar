@@ -3,6 +3,7 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { mobileEventCode, rosterShiftTone } from "./roster-domain";
 import type { CalendarEventRecord } from "./roster-merge";
+import { ShiftLabel } from "./shift-label";
 import {
   buildWorkEstimate, moveDay, readEstimateSettings, validDay,
   type EstimateDay, type EstimateSettings, type LeaveRange,
@@ -116,14 +117,14 @@ export function EstimateCell({ planner, date, current, today, outside, onKeyDown
   const { model, range, selected, picking, selectDay } = planner;
   const day = model.day(date);
   const inside = !!range.start && date >= range.start && date <= (range.end || range.start);
-  const marker = inside ? "AL" : day.absence;
+  const annualLeave = inside || day.absence === "AL";
+  const marker = annualLeave ? (day.shift ? mobileEventCode(day.shift.title) : "?") : day.absence;
   const active = selected === date;
-  const code = day.shift ? mobileEventCode(day.shift.title) : "?";
   const classes = [
     "day-cell estimate-day" + tone(day),
     day.source === "Estimated" && "is-projection",
     outside && "outside", today && "today", active && "selected",
-    marker && "has-leave", inside && "in-preview",
+    marker && "has-leave", annualLeave && "annual-leave", inside && "in-preview",
     inside && (date === range.start || date === range.end) && "leave-edge",
   ].filter(Boolean).join(" ");
   const label = [dateText(date, true), inside ? "Annual leave preview" : day.absence,
@@ -137,11 +138,13 @@ export function EstimateCell({ planner, date, current, today, outside, onKeyDown
       >
         <span className="day-number">{Number(date.slice(-2))}</span>
         {marker && <span className={"estimate-marker" + (marker.length > 2 ? " is-long" : "")}>{marker}</span>}
-        <span className="estimate-description">
-          <span className={"estimate-code" + (code.length > 3 ? " is-long" : "")}>{code}</span>
-          {day.shift && !day.shift.allDay && (
-            <span className="estimate-clock">{day.shift.startTime}–{day.shift.endTime}{day.shift.endsNextDay && "+"}</span>
-          )}
+        <span className="cell-events" aria-hidden="true">
+          <span className="event-chip shift-event">
+            {annualLeave ? <span className="estimate-al">AL</span> : <ShiftLabel title={day.shift?.title} />}
+            {day.shift && !day.shift.allDay && (
+              <span className="estimate-clock">{day.shift.startTime}–{day.shift.endTime}{day.shift.endsNextDay && "+"}</span>
+            )}
+          </span>
         </span>
       </button>
     </div>
@@ -160,7 +163,7 @@ function CalendarIcon() {
 export function EstimateLegend({ planner, current }: { planner: Planner; current: boolean }) {
   const { picking, setPicking } = planner;
   return (
-    <div className="estimate-legend">
+    <div className="shift-legend estimate-legend">
       {picking !== null ? (
         <span role="status">{picking ? "Pick the last day of leave" : "Pick the first day of leave"}</span>
       ) : (
