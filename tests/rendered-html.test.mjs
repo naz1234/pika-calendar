@@ -157,7 +157,7 @@ test("ships automatic shared sync, roster import, and installable app assets", a
   assert.match(source, /No personal details for this day/);
   assert.match(source, /className="personal-day-add"[\s\S]*?openCreate\(selectedDate\)/s);
   assert.match(source, /setAgendaOpen\(activeCalendar === "work"\)/);
-  assert.match(source, /if \(kind === "personal"\) \{[\s\S]*?setSalaryCalculatorOpen\(false\);[\s\S]*?setAgendaOpen\(false\);/s);
+  assert.match(source, /if \(kind !== "work"\) \{[\s\S]*?setSalaryCalculatorOpen\(false\);[\s\S]*?setAgendaOpen\(false\);/s);
   assert.match(styles, /\.personal-day-details\s*\{[^}]*display:\s*none;/s);
   assert.match(styles, /@media \(max-width: 899px\)[\s\S]*?\.month-swipe-panel > \.personal-day-details\s*\{[^}]*display:\s*block;[^}]*width:\s*100%;[^}]*border:\s*1px solid var\(--grid\);[^}]*border-radius:\s*16px;[^}]*background-color:\s*var\(--surface\);/s);
   assert.match(styles, /\.personal-day-event\s*\{[^}]*grid-template-columns:\s*68px minmax\(0, 1fr\) 18px;[^}]*border-radius:\s*13px;[^}]*background:\s*var\(--surface-soft\);/s);
@@ -228,7 +228,7 @@ test("ships automatic shared sync, roster import, and installable app assets", a
   assert.match(styles, /\.salary-setting\s*\{[^}]*grid-template-columns:/s);
   assert.match(styles, /\.salary-setting-control input\s*\{[^}]*font-size:\s*1rem;[^}]*text-align:\s*right;/s);
   assert.match(source, /className="salary-calculator-trigger"/);
-  assert.match(source, /activeCalendar === "work"[\s\S]*?className="salary-calculator-trigger"/s);
+  assert.match(source, /activeCalendar !== "personal" && \(\s*<button[^>]*className="salary-calculator-trigger"/s);
   const calculatorTriggerMarkup = source.match(/className="salary-calculator-trigger"[\s\S]*?>([\s\S]*?)<\/button>/)?.[1] ?? "";
   assert.match(calculatorTriggerMarkup, /Calculator/);
   assert.match(calculatorTriggerMarkup, /<svg[\s\S]*?<\/svg>[\s\S]*?Calculator/);
@@ -260,7 +260,7 @@ test("ships automatic shared sync, roster import, and installable app assets", a
   assert.match(styles, /\.salary-calculator-breakdown\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);/s);
   assert.match(styles, /\.calendar-toolbar\s*\{[^}]*display:\s*grid;[^}]*place-items:\s*center;/s);
   assert.match(styles, /\.calendar-control-stack\s*\{[^}]*justify-items:\s*center;[^}]*width:\s*min\(100%, 520px\);[^}]*margin-inline:\s*auto;/s);
-  assert.match(styles, /\.calendar-switcher\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1\.22fr\) minmax\(0, 1fr\) minmax\(0, 1\.08fr\);[^}]*gap:\s*2px;[^}]*width:\s*100%;/s);
+  assert.match(styles, /\.calendar-switcher\s*\{[^}]*grid-template-columns:\s*(?:minmax\(0, [\d.]+fr\)\s*){4};[^}]*gap:\s*2px;[^}]*width:\s*100%;/s);
   assert.match(styles, /\.salary-calculator-trigger\s*\{[^}]*width:\s*100%;[^}]*min-height:\s*40px;[^}]*padding:\s*0 9px;[^}]*border-radius:\s*999px;[^}]*font-size:\s*clamp\(0\.66rem, 2\.35vw, 0\.78rem\);[^}]*font-weight:\s*700;/s);
   assert.match(styles, /\.salary-calculator-overlay\s*\{[^}]*place-items:\s*center;/s);
   assert.match(styles, /\.dialog\.salary-calculator-dialog\s*\{[^}]*width:\s*min\(100%, 460px\);[^}]*border-radius:\s*24px;/s);
@@ -376,7 +376,7 @@ test("ships automatic shared sync, roster import, and installable app assets", a
   assert.match(pikaMobileTheme, /\.summary-mobile\.monthly-shift-summary\s*\{[^}]*#d7a8d8/s);
   assert.match(pikaMobileTheme, /\.salary-received-panel\.summary-mobile\s*\{[^}]*#9acf94/s);
   assert.match(pikaMobileTheme, /\.agenda-add,[\s\S]*?\.primary-button,[\s\S]*?\.personal-day-add\s*\{[^}]*linear-gradient\(135deg, #287444, #205c38\)/s);
-  assert.match(serviceWorker, /my-calendar-v62/);
+  assert.match(serviceWorker, /my-calendar-v63/);
   assert.match(serviceWorker, /includeUncontrolled: true/);
   assert.match(serviceWorker, /try[\s\S]*?await client\.navigate\(client\.url\);[\s\S]*?catch/);
   assert.match(serviceWorker, /client\.navigate\(client\.url\)/);
@@ -466,8 +466,11 @@ test("uses the purple segmented swipe-first calendar header", async () => {
   assert.doesNotMatch(source, /className="month-heading-icon"/);
   assert.match(source, /className="month-title-name"[\s\S]*?className="month-title-year"/s);
   assert.doesNotMatch(source, /className="month-heading-divider"/);
-  assert.match(source, /className="calendar-switcher"[\s\S]*?className="salary-calculator-trigger"[\s\S]*?\(\["work", "personal"\] as CalendarKind\[\]\)\.map/s);
-  assert.match(source, /data-has-calculator=\{activeCalendar === "work"\}/);
+  assert.match(source, /className="calendar-switcher"[\s\S]*?className="salary-calculator-trigger"[\s\S]*?\(\["work", "estimate", "personal"\] as const\)\.map/s);
+  assert.match(source, /data-has-calculator=\{activeCalendar !== "personal"\}/);
+  assert.match(source, /kind === "estimate" \? "Work Estimate"/);
+  assert.match(source, /if \(isEstimate\) \{\s*return \(\s*<EstimateCell/);
+  assert.match(source, /isEstimate \? <WorkEstimatePanel planner=\{planner\} \/> : \(\s*<aside/);
   assert.match(source, /function chooseMonth\(value: string\)[\s\S]*?setView\(\{ year, month: month - 1 \}\)[\s\S]*?setSelectedDate\(dateKey\(nextSelection\)\)/);
   assert.match(source, /className="icon-button search-button"[\s\S]*?aria-label="Search events"[\s\S]*?className="search-glyph"/);
   assert.match(source, /className="calendar-switcher"[\s\S]*?aria-label="Calendar mode"[\s\S]*?setActiveCalendar\(kind\)[\s\S]*?aria-pressed=\{activeCalendar === kind\}/);
@@ -510,7 +513,7 @@ test("uses the purple segmented swipe-first calendar header", async () => {
   assert.match(styles, /\.month-title\s*\{[^}]*font-weight:\s*700;/s);
   assert.doesNotMatch(styles, /\.month-heading-divider\s*\{/);
   assert.match(styles, /\.topbar::before,[\s\S]*?\.topbar::after\s*\{[^}]*pointer-events:\s*none;/s);
-  assert.match(styles, /\.calendar-switcher\[data-has-calculator="false"\]\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/s);
+  assert.match(styles, /\.calendar-switcher\[data-has-calculator="false"\]\s*\{[^}]*grid-template-columns:\s*(?:minmax\(0, [\d.]+fr\)\s*){3};/s);
 });
 
 test("references only files present in the exported site", async () => {

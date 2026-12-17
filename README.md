@@ -4,7 +4,7 @@ A mobile-first shared calendar with separate **Work** and **Personal** modes. It
 
 ## Included
 
-- Work and Personal calendar modes
+- Work and Personal calendars, plus a read-only Work Estimate view for planning annual leave
 - Monthly Personal checklist with House, Kids / School, Personal, and Other groups, notes, completion filters, and undo delete
 - Sunday-first month grid with week numbers
 - Work-roster screenshot or IVU.plan PDF import with an editable review before saving
@@ -32,6 +32,16 @@ Events are cached in the browser so the calendar keeps working offline. With the
 Anyone with the site URL can view, add, edit, or delete every Work and Personal event, and can download, rename, or delete shared roster originals. There is no login or per-user calendar. Use this mode only when that public access is acceptable.
 
 Received salary records use the same public sharing model: **anyone with the site URL can view or change them**. The eye buttons hide amounts on screen only; they are not access control.
+
+## Plan annual leave with Work Estimate
+
+Open **Work Estimate** beside **Work**. The calendar shows saved Work shifts with solid borders and estimated shifts with dashed borders. Tap a day to see its hours. **Forecast from** takes you to the day after the latest shift or rest day used for the estimate.
+
+Select **Pick dates** and tap the first and last days of leave. Tap the same day twice for a single day. You can also enter the two dates directly or choose a saved **AL** or **Annual leave** entry from Work. The calendar marks the range and keeps the underlying shifts visible. It shows your last duty before leave and your first duty back, skipping rest days and other recorded leave. A warning flags overnight duties that finish on your first day off. Select either duty to see it on the calendar.
+
+The 24-day rotation follows six Early shifts, two rest days, six Night shifts, two rest days, six Late shifts and two rest days. It continues through leave. The app compares the latest 36 usable Work dates with the cycle. If no single start day fits well, open the rotation settings and choose the first of six Early shifts. **Use automatic rotation** restores the estimate from Work. Check IVU for confirmed duties and changes such as swaps and overtime.
+
+Your preview dates and optional rotation change stay in this browser. **Clear preview** removes the draft. Estimates never change shared calendar entries, backups or salary calculations, and picking dates does not submit a leave request.
 
 ## Use the Personal checklist
 

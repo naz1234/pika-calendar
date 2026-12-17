@@ -18,6 +18,7 @@ import { compareSalary, parseSalaryCents, salaryPayMonth } from "./salary-receip
 import { useSalaryReceipts } from "./use-salary-receipts";
 import { PersonalChecklistPanel } from "./personal-checklist-panel";
 import { usePersonalChecklist } from "./use-personal-checklist";
+import { EstimateCell, EstimateLegend, WorkEstimatePanel, useEstimatePlanner } from "./work-estimate-panel";
 import {
   SHARED_SYNC_SECRET,
   SyncConflictError,
@@ -82,6 +83,7 @@ import {
 } from "./shift-summary";
 
 type Theme = "dark" | "light";
+type CalendarMode = CalendarKind | "estimate";
 type CalendarEvent = CalendarEventRecord;
 type SyncStatus = "connecting" | "synced" | "offline";
 type SwipeGesture = {
@@ -378,7 +380,7 @@ export default function Home() {
   const salaryReceipts = useSalaryReceipts(workMonth);
   const personalChecklist = usePersonalChecklist(workMonth);
   const [selectedDate, setSelectedDate] = useState(todayKey);
-  const [activeCalendar, setActiveCalendar] = useState<CalendarKind>("work");
+  const [activeCalendar, setActiveCalendar] = useState<CalendarMode>("work");
   const [theme, setTheme] = useState<Theme>("dark");
   const [combineMatchingShifts, setCombineMatchingShifts] = useState(false);
   const [salaryAmountsVisible, setSalaryAmountsVisible] = useState(false);
@@ -391,6 +393,8 @@ export default function Home() {
   const [calculatorRdotDaysInput, setCalculatorRdotDaysInput] = useState("");
   const [calculatorReceivedInput, setCalculatorReceivedInput] = useState("");
   const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const isEstimate = activeCalendar === "estimate";
+  const planner = useEstimatePlanner(isEstimate ? events : null, selectedDate, (key) => chooseDay(parseDateKey(key)));
   const [hydrated, setHydrated] = useState(false);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("connecting");
   const [syncReady, setSyncReady] = useState(false);
@@ -552,9 +556,10 @@ export default function Home() {
       }).format(new Date(panel.year, panel.month + 1, 1)),
     };
   }), [events, salaryWithLaundry, swipeMonths]);
+  const sourceCalendar = isEstimate ? "work" : activeCalendar;
   const visibleEvents = useMemo(
-    () => events.filter((event) => event.calendar === activeCalendar),
-    [events, activeCalendar],
+    () => events.filter((event) => event.calendar === sourceCalendar),
+    [events, sourceCalendar],
   );
   const eventsByDate = useMemo(() => {
     const grouped = new Map<string, CalendarEvent[]>();
@@ -679,7 +684,7 @@ export default function Home() {
         eventsRef.current = localEvents;
         setEvents(localEvents);
         const storedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}");
-        if (storedSettings.calendar === "work" || storedSettings.calendar === "personal") {
+        if (storedSettings.calendar === "work" || storedSettings.calendar === "personal" || storedSettings.calendar === "estimate") {
           setActiveCalendar(storedSettings.calendar);
         }
         if (storedSettings.theme === "dark" || storedSettings.theme === "light") {
@@ -1092,7 +1097,7 @@ export default function Home() {
 
   function focusDay(key: string) {
     requestAnimationFrame(() => {
-      document.querySelector<HTMLButtonElement>(`[data-date="${key}"]`)?.focus();
+      document.querySelector<HTMLButtonElement>(`.month-swipe-panel[aria-hidden="false"] [data-date="${key}"]`)?.focus();
     });
   }
 
@@ -1113,6 +1118,7 @@ export default function Home() {
   }
 
   function openCreate(forDate = selectedDate) {
+    if (activeCalendar === "estimate") return;
     setEditorError("");
     setEditor({
       draft: {
@@ -1229,6 +1235,10 @@ export default function Home() {
 
   function openEventFromSearch(event: CalendarEvent) {
     const date = parseDateKey(event.date);
+    if (isEstimate) {
+      planner.setPicking(null);
+      setActiveCalendar("work");
+    }
     setView({ year: date.getFullYear(), month: date.getMonth() });
     setSelectedDate(event.date);
     setSearchOpen(false);
@@ -1730,9 +1740,9 @@ export default function Home() {
               className="calendar-switcher"
               role="group"
               aria-label="Calendar mode"
-              data-has-calculator={activeCalendar === "work"}
+              data-has-calculator={activeCalendar !== "personal"}
             >
-              {activeCalendar === "work" && (
+              {activeCalendar !== "personal" && (
                 <button
                   ref={salaryCalculatorTrigger}
                   type="button"
@@ -1749,13 +1759,14 @@ export default function Home() {
                   <span>Calculator</span>
                 </button>
               )}
-              {(["work", "personal"] as CalendarKind[]).map((kind) => (
+              {(["work", "estimate", "personal"] as const).map((kind) => (
                 <button
                   key={kind}
                   className={activeCalendar === kind ? "active" : ""}
                   onClick={() => {
                     setActiveCalendar(kind);
-                    if (kind === "personal") {
+                    planner.setPicking(null);
+                    if (kind !== "work") {
                       setSalaryCalculatorOpen(false);
                       setAgendaOpen(false);
                     }
@@ -1767,13 +1778,19 @@ export default function Home() {
                       <rect x="3" y="7" width="18" height="13" rx="2" />
                       <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18m-10 0v2h2v-2" />
                     </svg>
+                  ) : kind === "estimate" ? (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M10 20H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M7 3v4m8-4v4M3 10h11" />
+                      <circle cx="17" cy="17" r="5" />
+                      <path d="M17 14.5V17l1.7 1" />
+                    </svg>
                   ) : (
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <circle cx="12" cy="8" r="4" />
                       <path d="M4 21a8 8 0 0 1 16 0H4Z" />
                     </svg>
                   )}
-                  <span>{kind === "work" ? "Work" : "Personal"}</span>
+                  <span>{kind === "work" ? "Work" : kind === "estimate" ? "Work Estimate" : "Personal"}</span>
                 </button>
               ))}
             </div>
@@ -1827,6 +1844,15 @@ export default function Home() {
                           </div>
                           {week.map((day, dayIndex) => {
                             const key = dateKey(day);
+                            if (isEstimate) {
+                              return (
+                                <EstimateCell
+                                  key={key} date={key} planner={planner} current={panel.offset === 0}
+                                  today={key === todayKey} outside={day.getMonth() !== panel.month}
+                                  onKeyDown={(event) => handleDayKey(event, day)}
+                                />
+                              );
+                            }
                             const dayEvents = eventsByDate.get(key) ?? [];
                             const primaryShiftClass = dayEvents[0] ? eventShiftClass(dayEvents[0]) : "";
                             const dayHasRemark = dayEvents.some((calendarEvent) => Boolean(eventDisplayRemark(calendarEvent)));
@@ -1921,6 +1947,7 @@ export default function Home() {
                     })}
                   </div>
 
+                  {isEstimate && <EstimateLegend planner={planner} current={panel.offset === 0} />}
                   {activeCalendar === "work" && (
                     <div className="shift-legend" aria-label="Shift legend">
                       <span><i className="shift-legend-dot legend-late" aria-hidden="true" />LS Late</span>
@@ -2023,6 +2050,7 @@ export default function Home() {
           </div>
         </div>
 
+        {isEstimate ? <WorkEstimatePanel planner={planner} /> : (
         <aside className={`agenda-panel${agendaOpen ? " open" : ""}`} aria-label={`Agenda for ${selectedLabel}`}>
           <div className="sheet-handle" aria-hidden="true" />
           <div className="agenda-header">
@@ -2088,6 +2116,7 @@ export default function Home() {
           )}
           <button className="agenda-add" onClick={() => openCreate(selectedDate)}>Add event</button>
         </aside>
+        )}
       </div>
 
       {agendaOpen && <button className="mobile-scrim" onClick={() => setAgendaOpen(false)} aria-label="Close agenda" />}
@@ -2314,7 +2343,7 @@ export default function Home() {
           <button className="overlay-dismiss" onClick={() => setSearchOpen(false)} aria-label="Close search" />
           <section className="dialog search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title" tabIndex={-1} onKeyDown={trapDialogFocus}>
             <div className="dialog-header">
-              <div><p className="eyebrow">{activeCalendar} calendar</p><h2 id="search-title">Find an event</h2></div>
+              <div><p className="eyebrow">{sourceCalendar} calendar</p><h2 id="search-title">Find an event</h2></div>
               <button className="close-button" onClick={() => setSearchOpen(false)} aria-label="Close search">×</button>
             </div>
             <label className="search-field">
