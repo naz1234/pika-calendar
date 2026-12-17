@@ -18,6 +18,7 @@ import { compareSalary, parseSalaryCents, salaryPayMonth } from "./salary-receip
 import { useSalaryReceipts } from "./use-salary-receipts";
 import { PersonalChecklistPanel } from "./personal-checklist-panel";
 import { usePersonalChecklist } from "./use-personal-checklist";
+import { ShiftLabel } from "./shift-label";
 import { EstimateCell, EstimateLegend, WorkEstimatePanel, useEstimatePlanner } from "./work-estimate-panel";
 import {
   SHARED_SYNC_SECRET,
@@ -35,7 +36,6 @@ import {
   inferRosterChoice,
   makeDateKey as makeRosterDateKey,
   makeMonthKey,
-  mobileEventCode,
   normalizeRosterCode,
   rosterShiftModifier,
   rosterShiftRunPosition,
@@ -1904,8 +1904,6 @@ export default function Home() {
                                     const remark = eventDisplayRemark(calendarEvent);
                                     const shiftClass = eventShiftClass(calendarEvent);
                                     const isShift = Boolean(shiftClass);
-                                    const shiftModifier = isShift ? rosterShiftModifier(calendarEvent.title) : "";
-                                    const eventCode = isShift ? mobileEventCode(calendarEvent.title) : "";
                                     const showShiftLabel = !isShift || eventIndex > 0 || !joinsPrevious;
                                     return (
                                       <button
@@ -1915,16 +1913,16 @@ export default function Home() {
                                         tabIndex={panel.offset === 0 ? 0 : -1}
                                         aria-label={`${calendarEvent.title}, ${eventTimeLabel(calendarEvent)}${remark ? `, Remark: ${remark}` : ""}`}
                                       >
-                                        <span className="mobile-event-summary" aria-hidden="true">
-                                          {isShift ? (
-                                            <span className={`mobile-event-code${shiftModifier ? " mobile-event-code-modified" : ""}`}>{showShiftLabel ? eventCode : ""}</span>
-                                          ) : (
-                                            <span className="mobile-event-title">{calendarEvent.title}</span>
-                                          )}
-                                        </span>
-                                        <span className="event-title">
-                                          {isShift ? (showShiftLabel ? eventCode : "") : calendarEvent.title}
-                                        </span>
+                                        {isShift ? (
+                                          <ShiftLabel title={calendarEvent.title} show={showShiftLabel} />
+                                        ) : (
+                                          <>
+                                            <span className="mobile-event-summary" aria-hidden="true">
+                                              <span className="mobile-event-title">{calendarEvent.title}</span>
+                                            </span>
+                                            <span className="event-title">{calendarEvent.title}</span>
+                                          </>
+                                        )}
                                       </button>
                                     );
                                   })}

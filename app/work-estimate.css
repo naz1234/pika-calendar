@@ -11,40 +11,11 @@
 
 .estimate-day {
   --estimate-ink: var(--event-ink, var(--muted-strong));
-  font-variant-numeric: tabular-nums;
 }
 
 .estimate-day.is-projection {
   border: 1px dashed color-mix(in srgb, var(--estimate-ink) 62%, transparent);
   background: color-mix(in srgb, var(--event-fill) 78%, var(--surface));
-}
-
-.estimate-day .day-hit {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 7px 9px 9px;
-  line-height: 1.15;
-}
-
-.estimate-day .day-number {
-  position: static;
-  display: inline-block;
-  width: auto;
-  height: auto;
-  font-size: 0.81rem;
-}
-
-.estimate-day.today .day-number {
-  position: relative;
-  inset: auto;
-}
-
-.estimate-day.today .day-number::after {
-  right: 0;
-  bottom: -3px;
-  left: 0;
 }
 
 .estimate-day:focus-within .day-hit:focus-visible {
@@ -63,16 +34,12 @@
   border-radius: inherit;
 }
 
-.estimate-code {
+.estimate-day .event-chip {
   color: var(--estimate-ink);
-  font-size: 0.86rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
+  pointer-events: none;
 }
 
-.estimate-code.is-long { font-size: 0.68rem; }
 .estimate-clock { display: none; }
-.estimate-description { display: grid; gap: 2px; text-align: left; }
 
 .estimate-day.has-leave {
   background-image: linear-gradient(to top, var(--leave-band) 3px, transparent 3px);
@@ -94,6 +61,7 @@
   color: var(--leave-ink);
   font-size: 0.66rem;
   font-weight: 850;
+  line-height: 1.1;
 }
 
 .estimate-legend, .estimate-key, .estimate-key span, .estimate-action,
@@ -108,9 +76,6 @@
 .estimate-legend {
   padding: 6px 14px;
   border-top: 1px solid var(--grid-soft);
-  font-size: 0.76rem;
-  font-weight: 650;
-  color: var(--muted-strong);
 }
 
 .estimate-key { gap: 15px; }
@@ -172,7 +137,7 @@
 .estimate-selected p { margin: 4px 0 0; color: var(--event-ink, var(--text)); font-weight: 650; }
 .estimate-plan { padding: 15px 0 13px; }
 .estimate-heading { min-height: 36px; margin-bottom: 9px; }
-.estimate-heading h2 { margin: 0; font-size: 1.26rem; font-weight: 720; letter-spacing: -0.03em; }
+.estimate-heading h2 { margin: 0; }
 .estimate-saved, .estimate-input {
   width: 100%;
   min-height: 44px;
@@ -252,12 +217,29 @@
 
 @media (min-width: 900px) {
   .calendar-app[data-calendar="estimate"] .month-swipe-panel { overflow-y: auto; }
-  .calendar-app[data-calendar="estimate"] .month-card { grid-template-rows: 36px minmax(0, 1fr) auto; min-height: 425px; }
+  .calendar-app[data-calendar="estimate"] .month-card { grid-template-rows: 36px minmax(0, 1fr) auto; min-height: 469px; }
   .calendar-app[data-calendar="estimate"] .month-grid { grid-template-rows: repeat(6, minmax(0, 1fr)); }
+  .estimate-legend { font-size: 0.76rem; font-weight: 650; color: var(--muted-strong); }
+  .estimate-heading h2 { font-size: 1.05rem; letter-spacing: -0.025em; }
 }
 
 @media (min-width: 1120px) and (min-height: 720px) {
-  .estimate-clock { display: block; font-size: 0.69rem; color: var(--muted-strong); font-weight: 550; }
+  .estimate-day { container-type: size; }
+  .estimate-clock {
+    display: block;
+    position: absolute;
+    top: 100%;
+    font-size: 0.69rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    color: var(--muted-strong);
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  @container (height < 81px) {
+    /* Leave the full label row available for extensions and rest-day overtime. */
+    .estimate-clock { top: auto; right: 0; bottom: 100%; font-size: 0.6rem; }
+  }
 }
 @media (min-width: 900px) and (max-height: 780px) {
   .estimate-panel { padding: 12px 14px; }
@@ -277,15 +259,11 @@
     overflow: visible;
     background: radial-gradient(circle at 98% 0, color-mix(in srgb, var(--header-accent) 10%, transparent), transparent 15rem), var(--surface);
   }
-  .estimate-legend { padding: 6px 4px 0; font-size: 0.68rem; }
+  .estimate-legend { padding: 6px 4px 0; }
   .estimate-key { gap: 10px; }
   .estimate-key span { gap: 4px; }
   .estimate-key i { width: 10px; height: 10px; border-radius: 3px; }
   .estimate-action { min-height: 36px; padding: 0 11px; font-size: 0.72rem; }
-  .estimate-day .day-hit { padding: 5px 5px 6px; }
-  .estimate-day .day-number { font-size: 0.7rem; }
-  .estimate-code { font-size: 0.67rem; }
-  .estimate-code.is-long { font-size: clamp(0.48rem, 2vw, 0.62rem); letter-spacing: -0.03em; }
   .estimate-marker { right: 3px; top: 4px; padding: 1px 2px; font-size: 0.55rem; }
   .estimate-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .estimate-result { display: flex; flex-direction: column; }
@@ -296,17 +274,13 @@
   .estimate-marker.is-long { font-size: 0.4rem; top: 2px; right: 1px; }
   .estimate-duty-heading { flex-wrap: wrap; gap: 2px 6px; }
   .estimate-key { gap: 7px; }
-  .estimate-legend { padding-inline: 1px; font-size: 0.63rem; }
+  .estimate-legend { padding-inline: 1px; }
   .estimate-action { padding: 0 8px; gap: 4px; }
 }
 @media (max-width: 369px) {
   .estimate-action svg, .estimate-input svg { display: none; }
-  .estimate-legend { font-size: 0.59rem; }
   .estimate-key { gap: 5px; }
   .estimate-input, .estimate-duty { padding-inline: 7px; font-size: 0.72rem; }
   .estimate-result h3 { font-size: 0.7rem; }
-  .estimate-day .day-hit { padding-inline: 3px; }
-  .estimate-day .day-number { font-size: 0.63rem; }
-  .estimate-code.is-long { font-size: 0.4rem; }
   .estimate-marker { right: 1px; font-size: 0.43rem; }
 }

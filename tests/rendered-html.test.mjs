@@ -271,7 +271,7 @@ test("ships automatic shared sync, roster import, and installable app assets", a
   assert.ok(
     calculatorSurfaceOverride > styles.indexOf(".dialog {")
   );
-  assert.match(styles, /\.summary-mobile \.monthly-summary-heading h2,\s*\.salary-calculator-dialog \.dialog-header h2,\s*\.roster-archive-dialog \.dialog-header h2\s*\{[^}]*margin-top:\s*7px;[^}]*font-size:\s*1\.45rem;[^}]*font-weight:\s*500;[^}]*letter-spacing:\s*-0\.025em;[^}]*line-height:\s*1\.2;/s);
+  assert.match(styles, /\.summary-mobile \.monthly-summary-heading h2,\s*\.estimate-heading h2,\s*\.salary-calculator-dialog \.dialog-header h2,\s*\.roster-archive-dialog \.dialog-header h2\s*\{[^}]*margin-top:\s*7px;[^}]*font-size:\s*1\.45rem;[^}]*font-weight:\s*500;[^}]*letter-spacing:\s*-0\.025em;[^}]*line-height:\s*1\.2;/s);
   const workEditorStart = source.indexOf("{editorIsWorkEdit ? (");
   const personalEditorStart = source.indexOf(") : (", workEditorStart);
   assert.ok(workEditorStart >= 0 && personalEditorStart > workEditorStart);
@@ -306,13 +306,15 @@ test("ships automatic shared sync, roster import, and installable app assets", a
   assert.match(styles, /@keyframes date-tile-pulse\s*\{[\s\S]*?0 0 18px[\s\S]*?50%\s*\{[\s\S]*?0 0 30px/s);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.day-cell\.today,[\s\S]*?\.day-cell\.selected:not\(\.today\)\s*\{[^}]*animation:\s*none !important;[^}]*will-change:\s*auto;/s);
   assert.doesNotMatch(styles, /\.today \.day-number\s*\{[^}]*background:\s*var\(--accent\)/s);
-  assert.match(source, /mobileEventCode/);
-  assert.match(source, /mobile-event-code/);
+  const shiftLabel = await readFile(path.join(projectRoot, "app", "shift-label.tsx"), "utf8");
+  assert.match(source, /<ShiftLabel title=\{calendarEvent.title\} show=\{showShiftLabel\}/);
+  assert.match(shiftLabel, /mobileEventCode/);
+  assert.match(shiftLabel, /mobile-event-code/);
   assert.match(source, /<span className="mobile-event-title">\{calendarEvent\.title\}<\/span>/);
   assert.match(styles, /\.event-chip:not\(\.shift-event\) \.mobile-event-summary\s*\{[^}]*width:\s*100%;[^}]*min-width:\s*0;[^}]*padding-inline:\s*4px;/s);
   assert.match(styles, /\.mobile-event-title\s*\{[^}]*overflow:\s*hidden;[^}]*font-size:\s*0\.5rem;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;/s);
   assert.match(source, /rosterShiftModifier/);
-  assert.match(source, /className=\{`mobile-event-code\$\{shiftModifier \? " mobile-event-code-modified" : ""\}`\}/);
+  assert.match(shiftLabel, /className=\{`mobile-event-code\$\{shiftModifier \? " mobile-event-code-modified" : ""\}`\}/);
   assert.match(styles, /\.mobile-event-code-modified\s*\{[^}]*letter-spacing:\s*-0\.025em;/s);
   assert.match(styles, /@media \(max-width: 899px\)[\s\S]*?\.mobile-event-code-modified\s*\{[^}]*font-size:\s*0\.44rem;/s);
   assert.doesNotMatch(source, /shift-modifier-badge|modifierCode|baseShiftCode/);
@@ -376,7 +378,7 @@ test("ships automatic shared sync, roster import, and installable app assets", a
   assert.match(pikaMobileTheme, /\.summary-mobile\.monthly-shift-summary\s*\{[^}]*#d7a8d8/s);
   assert.match(pikaMobileTheme, /\.salary-received-panel\.summary-mobile\s*\{[^}]*#9acf94/s);
   assert.match(pikaMobileTheme, /\.agenda-add,[\s\S]*?\.primary-button,[\s\S]*?\.personal-day-add\s*\{[^}]*linear-gradient\(135deg, #287444, #205c38\)/s);
-  assert.match(serviceWorker, /my-calendar-v63/);
+  assert.match(serviceWorker, /my-calendar-v64/);
   assert.match(serviceWorker, /includeUncontrolled: true/);
   assert.match(serviceWorker, /try[\s\S]*?await client\.navigate\(client\.url\);[\s\S]*?catch/);
   assert.match(serviceWorker, /client\.navigate\(client\.url\)/);
