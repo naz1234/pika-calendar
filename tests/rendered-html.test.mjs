@@ -15,10 +15,24 @@ test("exports a deployable static calendar", async () => {
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/i);
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icons\/pika-calendar-apple-180\.png"/i);
   assert.match(html, /viewport-fit=cover/i);
-  assert.match(html, /name="theme-color" content="#12281f"/i);
+  assert.match(html, /name="theme-color" content="#eef7e8"/i);
+  assert.match(html, /name="color-scheme" content="only light"/i);
+  assert.doesNotMatch(html, /data-theme=|#12281f/i);
   assert.match(html, /property="og:image"/i);
   assert.match(html, /My Calendar/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Starter Project/i);
+});
+
+test("the calendar stays light independently of saved or device appearance preferences", async () => {
+  const [page, globals, checklist, estimate] = await Promise.all(
+    ["page.tsx", "globals.css", "personal-checklist.css", "work-estimate.css"]
+      .map((name) => readFile(path.join(projectRoot, "app", name), "utf8")),
+  );
+  assert.doesNotMatch(page, /storedSettings\.theme|setTheme|dataset\.theme|theme-toggle|>Appearance<|>Dark<|>Light<|Appearance, layout/i);
+  assert.match(page, /<strong>Settings<\/strong><small>Layout, salary, sync, backups, and data<\/small>/);
+  assert.doesNotMatch([globals, checklist, estimate].join("\n"), /data-theme|prefers-color-scheme|theme-toggle|color-scheme:\s*dark/i);
+  assert.match(checklist, /\.personal-checklist\s*\{[^}]*--checklist-accent:\s*#6254d5;[^}]*#fafaff/);
+  assert.match(estimate, /\.calendar-app\[data-calendar="estimate"\]\s*\{[^}]*--leave-ink:\s*#8a204a;[^}]*--leave-band:\s*#b33267;/);
 });
 
 test("ships automatic shared sync, roster import, and installable app assets", async () => {
@@ -47,8 +61,8 @@ test("ships automatic shared sync, roster import, and installable app assets", a
 
   assert.equal(manifest.name, "My Calendar");
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.background_color, "#12281f");
-  assert.equal(manifest.theme_color, "#12281f");
+  assert.equal(manifest.background_color, "#eef7e8");
+  assert.equal(manifest.theme_color, "#eef7e8");
   assert.equal(manifest.icons.length, 4);
   assert.deepEqual(
     manifest.icons.map(({ src, sizes, purpose }) => ({ src, sizes, purpose })),
@@ -224,7 +238,8 @@ test("ships automatic shared sync, roster import, and installable app assets", a
   assert.match(source, /Salary \+ laundry/);
   assert.match(source, /aria-label="Salary plus laundry"[\s\S]*?type="number"[\s\S]*?inputMode="decimal"/s);
   assert.match(source, /calculateMonthlyExpectedSalary\(events, monthKey, \{ salaryWithLaundry \}\)/);
-  assert.match(source, /JSON\.stringify\(\{[\s\S]*?salaryWithLaundry,[\s\S]*?theme,/s);
+  assert.match(storedSettingsPayload, /salaryWithLaundry,/);
+  assert.doesNotMatch(storedSettingsPayload, /\btheme\b/);
   assert.match(styles, /\.salary-setting\s*\{[^}]*grid-template-columns:/s);
   assert.match(styles, /\.salary-setting-control input\s*\{[^}]*font-size:\s*1rem;[^}]*text-align:\s*right;/s);
   assert.match(source, /className="salary-calculator-trigger"/);
@@ -367,18 +382,16 @@ test("ships automatic shared sync, roster import, and installable app assets", a
     assert.match(styles, new RegExp(`--shift-${tone}-ink`));
     assert.match(styles, new RegExp(`--shift-${tone}-bg`));
   }
-  assert.match(styles, /:root,[\s\S]*?--remark-dot:\s*#ffc247;/);
-  assert.match(styles, /:root\[data-theme="light"\][\s\S]*?--remark-dot:\s*#e6a20d;/);
+  assert.match(styles, /:root\s*\{[^}]*--bg:\s*#eff3f7;[^}]*--remark-dot:\s*#e6a20d;[^}]*color-scheme:\s*only light;/);
   const pikaMobileTheme = styles.slice(styles.indexOf("/* Mobile Pika Salary theme"));
   assert.ok(pikaMobileTheme.length > 0, "mobile Pika family theme must be present");
-  assert.match(pikaMobileTheme, /@media \(max-width: 899px\)\s*\{[\s\S]*?--bg:\s*#12281f;[\s\S]*?--work:\s*#9acf94;[\s\S]*?--header-accent:\s*#9acf94;/s);
-  assert.match(pikaMobileTheme, /:root\[data-theme="light"\]\s*\{[\s\S]*?--bg:\s*#eef7e8;[\s\S]*?--text:\s*#1b3045;[\s\S]*?--header-accent:\s*#287444;/s);
+  assert.match(pikaMobileTheme, /@media \(max-width: 899px\)\s*\{\s*:root\s*\{[^}]*--bg:\s*#eef7e8;[^}]*--text:\s*#1b3045;[^}]*--work:\s*#287444;[^}]*--header-accent:\s*#287444;/);
   assert.match(pikaMobileTheme, /\.topbar\s*\{[^}]*border-radius:\s*29px;[^}]*background:[^}]*#9acf94[^}]*#d7a8d8/s);
   assert.match(pikaMobileTheme, /\.month-swipe-panel > \.month-card\s*\{[^}]*border-radius:\s*23px;[^}]*background-image:[^}]*#d7a8d8[^}]*#9acf94/s);
   assert.match(pikaMobileTheme, /\.summary-mobile\.monthly-shift-summary\s*\{[^}]*#d7a8d8/s);
   assert.match(pikaMobileTheme, /\.salary-received-panel\.summary-mobile\s*\{[^}]*#9acf94/s);
   assert.match(pikaMobileTheme, /\.agenda-add,[\s\S]*?\.primary-button,[\s\S]*?\.personal-day-add\s*\{[^}]*linear-gradient\(135deg, #287444, #205c38\)/s);
-  assert.match(serviceWorker, /my-calendar-v64/);
+  assert.match(serviceWorker, /my-calendar-v65/);
   assert.match(serviceWorker, /includeUncontrolled: true/);
   assert.match(serviceWorker, /try[\s\S]*?await client\.navigate\(client\.url\);[\s\S]*?catch/);
   assert.match(serviceWorker, /client\.navigate\(client\.url\)/);

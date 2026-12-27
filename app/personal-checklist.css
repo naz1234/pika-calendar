@@ -1,21 +1,14 @@
 .personal-checklist {
-  --checklist-accent: #afa5ff;
-  --checklist-button: #7464e7;
+  --checklist-accent: #6254d5;
+  --checklist-button: #6558dc;
   width: 100%;
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--grid);
   border-radius: 20px;
-  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, #8ccded 9%, transparent), transparent 60%),
-    radial-gradient(ellipse at 100% 30%, color-mix(in srgb, #b5a1ef 10%, transparent), transparent 65%), var(--surface);
-  color: var(--text);
-}
-
-:root[data-theme="light"] .personal-checklist {
-  --checklist-accent: #6254d5;
-  --checklist-button: #6558dc;
   background: radial-gradient(ellipse at 0 0, #eaf5ff, transparent 60%),
     radial-gradient(ellipse at 100% 30%, #f3edff, transparent 65%), #fafaff;
+  color: var(--text);
 }
 
 .checklist-heading, .checklist-summary, .checklist-group-heading,

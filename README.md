@@ -19,7 +19,7 @@ A mobile-first shared calendar with separate **Work** and **Personal** modes. It
 - Add, edit, search, and delete events
 - Inclusive multi-day all-day events, overnight roster shifts, and notes
 - Swipe left or right to change months, or tap the centered month to use the device picker
-- Dark and light themes
+- Light appearance on desktop, mobile, and the installed app
 - JSON backup and restore
 - Automatic public shared sync across normal, private/incognito, and other browsers
 - Installable mobile web app with offline app-shell support

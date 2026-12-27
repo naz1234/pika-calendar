@@ -82,7 +82,6 @@ import {
   type MonthlyShiftSummary as MonthlyShiftCounts,
 } from "./shift-summary";
 
-type Theme = "dark" | "light";
 type CalendarMode = CalendarKind | "estimate";
 type CalendarEvent = CalendarEventRecord;
 type SyncStatus = "connecting" | "synced" | "offline";
@@ -381,7 +380,6 @@ export default function Home() {
   const personalChecklist = usePersonalChecklist(workMonth);
   const [selectedDate, setSelectedDate] = useState(todayKey);
   const [activeCalendar, setActiveCalendar] = useState<CalendarMode>("work");
-  const [theme, setTheme] = useState<Theme>("dark");
   const [combineMatchingShifts, setCombineMatchingShifts] = useState(false);
   const [salaryAmountsVisible, setSalaryAmountsVisible] = useState(false);
   const [salaryWithLaundry, setSalaryWithLaundry] = useState(DEFAULT_SALARY_WITH_LAUNDRY);
@@ -687,9 +685,6 @@ export default function Home() {
         if (storedSettings.calendar === "work" || storedSettings.calendar === "personal" || storedSettings.calendar === "estimate") {
           setActiveCalendar(storedSettings.calendar);
         }
-        if (storedSettings.theme === "dark" || storedSettings.theme === "light") {
-          setTheme(storedSettings.theme);
-        }
         if (typeof storedSettings.combineMatchingShifts === "boolean") {
           setCombineMatchingShifts(storedSettings.combineMatchingShifts);
         }
@@ -934,7 +929,6 @@ export default function Home() {
         calendar: activeCalendar,
         combineMatchingShifts,
         salaryWithLaundry,
-        theme,
       }));
     } catch {
       queueMicrotask(() => {
@@ -942,8 +936,7 @@ export default function Home() {
         setAnnouncement("Preferences could not be saved");
       });
     }
-    document.documentElement.dataset.theme = theme;
-  }, [activeCalendar, combineMatchingShifts, hydrated, salaryWithLaundry, theme]);
+  }, [activeCalendar, combineMatchingShifts, hydrated, salaryWithLaundry]);
 
   function updateSalaryWithLaundryInput(value: string) {
     setSalaryWithLaundryInput(value);
@@ -2211,18 +2204,11 @@ export default function Home() {
                   <path d="M9.7 4.2 10.3 2h3.4l.6 2.2a8.4 8.4 0 0 1 1.8 1l2.2-.6 1.7 3-1.6 1.6c.2.6.3 1.2.3 1.8s-.1 1.2-.3 1.8l1.6 1.6-1.7 3-2.2-.6a8.4 8.4 0 0 1-1.8 1l-.6 2.2h-3.4l-.6-2.2a8.4 8.4 0 0 1-1.8-1l-2.2.6-1.7-3 1.6-1.6a6 6 0 0 1 0-3.6L4 7.6l1.7-3 2.2.6a8.4 8.4 0 0 1 1.8-1Z" />
                   <circle cx="12" cy="11" r="2.5" />
                 </svg>
-                <span className="menu-action-copy"><strong>Settings</strong><small>Appearance, layout, salary, sync, backups, and data</small></span>
+                <span className="menu-action-copy"><strong>Settings</strong><small>Layout, salary, sync, backups, and data</small></span>
                 <span className="settings-chevron" aria-hidden="true">›</span>
               </button>
               {settingsOpen && (
                 <div id="calendar-settings-panel" className="settings-panel">
-                  <div className="settings-group">
-                    <p className="menu-label">Appearance</p>
-                    <div className="theme-toggle" role="group" aria-label="Appearance">
-                      <button className={theme === "dark" ? "active" : ""} onClick={() => setTheme("dark")}>Dark</button>
-                      <button className={theme === "light" ? "active" : ""} onClick={() => setTheme("light")}>Light</button>
-                    </div>
-                  </div>
                   <div className="settings-group">
                     <p className="menu-label">Calendar layout</p>
                     <label className="layout-setting">

@@ -1,52 +1,6 @@
 @import "tailwindcss";
 
-:root,
-:root[data-theme="dark"] {
-  --bg: #0b0e13;
-  --surface: #11151b;
-  --surface-raised: #171c24;
-  --surface-soft: #1d232d;
-  --grid: #29313c;
-  --grid-soft: #222933;
-  --text: #f2f5f8;
-  --muted: #8f99a7;
-  --muted-strong: #b8c0ca;
-  --work: #74a8ff;
-  --work-strong: #4285f4;
-  --work-soft: rgba(116, 168, 255, 0.17);
-  --personal: #ff8d72;
-  --personal-strong: #f2674a;
-  --personal-soft: rgba(255, 141, 114, 0.17);
-  --header-accent: #7047eb;
-  --header-icon: #cbb9ff;
-  --header-accent-shadow: rgba(112, 71, 235, 0.3);
-  --shift-early-ink: #ffd166;
-  --shift-early-bg: #3a2d16;
-  --shift-late-ink: #67d4f2;
-  --shift-late-bg: #123645;
-  --shift-night-ink: #c4b5fd;
-  --shift-night-bg: #292149;
-  --shift-rest-ink: #71e1a2;
-  --shift-rest-bg: #17372b;
-  --remark-dot: #ffc247;
-  --selected-pulse: #a78bfa;
-  --danger: #ff6b78;
-  --menu-import-ink: #a78bfa;
-  --menu-import-bg: rgba(167, 139, 250, 0.12);
-  --menu-file-ink: #67d4f2;
-  --menu-file-bg: rgba(103, 212, 242, 0.1);
-  --menu-file-sub-bg: rgba(103, 212, 242, 0.045);
-  --menu-local-ink: #71e1a2;
-  --menu-local-bg: rgba(113, 225, 162, 0.1);
-  --menu-external-ink: #ffd166;
-  --menu-external-bg: rgba(255, 209, 102, 0.1);
-  --menu-settings-ink: #c4b5fd;
-  --menu-settings-bg: rgba(196, 181, 253, 0.1);
-  --shadow: 0 26px 80px rgba(0, 0, 0, 0.42);
-  color-scheme: dark;
-}
-
-:root[data-theme="light"] {
+:root {
   --bg: #eff3f7;
   --surface: #ffffff;
   --surface-raised: #ffffff;
@@ -88,7 +42,7 @@
   --menu-settings-ink: #6842b8;
   --menu-settings-bg: rgba(104, 66, 184, 0.09);
   --shadow: 0 24px 70px rgba(37, 45, 57, 0.2);
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 * {
@@ -1852,30 +1806,6 @@ textarea:focus-visible {
   margin-bottom: 12px;
   color: var(--muted);
   letter-spacing: 0.15em;
-}
-
-.theme-toggle {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px;
-  padding: 5px;
-  border-radius: 14px;
-  background: var(--surface-soft);
-}
-
-.theme-toggle button {
-  min-height: 38px;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.theme-toggle button.active {
-  background: var(--surface-raised);
-  color: var(--text);
-  box-shadow: 0 2px 9px rgba(0, 0, 0, 0.12);
 }
 
 .menu-row {
@@ -3953,42 +3883,7 @@ textarea:focus-visible {
 
 /* Mobile Pika Salary theme: forest, mint, cream, plum, and restrained blush. */
 @media (max-width: 899px) {
-  :root,
-  :root[data-theme="dark"] {
-    --bg: #12281f;
-    --surface: #1b382d;
-    --surface-raised: #234337;
-    --surface-soft: #294b3a;
-    --grid: #49624f;
-    --grid-soft: #324e3d;
-    --text: #faf8e9;
-    --muted: #b5c3ac;
-    --muted-strong: #e7eadc;
-    --work: #9acf94;
-    --work-strong: #6fb574;
-    --work-soft: rgba(154, 207, 148, 0.16);
-    --personal: #d7a8d8;
-    --personal-strong: #b57bb8;
-    --personal-soft: rgba(215, 168, 216, 0.15);
-    --header-accent: #9acf94;
-    --header-icon: #d7a8d8;
-    --header-accent-shadow: rgba(111, 181, 116, 0.28);
-    --shift-early-ink: #ffc95c;
-    --shift-early-bg: #4a321d;
-    --shift-late-ink: #6fdaed;
-    --shift-late-bg: #153c4a;
-    --shift-night-ink: #d7a9ff;
-    --shift-night-bg: #39244d;
-    --shift-rest-ink: #7be0b0;
-    --shift-rest-bg: #1d4436;
-    --remark-dot: #ffad36;
-    --selected-pulse: #d58cff;
-    --danger: #ff7891;
-    --shadow: 0 24px 70px rgba(5, 17, 12, 0.5);
-    color-scheme: dark;
-  }
-
-  :root[data-theme="light"] {
+  :root {
     --bg: #eef7e8;
     --surface: #fffdf5;
     --surface-raised: #fffdf9;
@@ -4019,7 +3914,6 @@ textarea:focus-visible {
     --selected-pulse: #a74ed1;
     --danger: #c92f54;
     --shadow: 0 24px 64px rgba(32, 92, 56, 0.16);
-    color-scheme: light;
   }
 
   body {
