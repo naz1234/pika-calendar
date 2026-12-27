@@ -4,8 +4,8 @@
   "description": "A private Work and Personal calendar with week numbers.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#12281f",
-  "theme_color": "#12281f",
+  "background_color": "#eef7e8",
+  "theme_color": "#eef7e8",
   "orientation": "any",
   "icons": [
     {

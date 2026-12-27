@@ -1,10 +1,5 @@
 /* Forecasts share the Work palette. A dashed border always means an estimate. */
 .calendar-app[data-calendar="estimate"] {
-  --leave-ink: #ffb4ca;
-  --leave-band: #ff8cb0;
-}
-
-:root[data-theme="light"] .calendar-app[data-calendar="estimate"] {
   --leave-ink: #8a204a;
   --leave-band: #b33267;
 }
