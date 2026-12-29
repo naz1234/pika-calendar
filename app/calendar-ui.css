@@ -1,0 +1,253 @@
+/* Both calendars share a touch-friendly track. Labels double as large tap targets. */
+.pika-early { background-color: #e5ac39; }
+.pika-late { background-color: #42afc6; }
+.pika-night { background-color: #9967d6; }
+.pika-rest { background-color: #48a676; }
+.pika-done { background-color: var(--checklist-accent); }
+.pika-pending { background-color: #c7baf0; }
+.pika-shift-meter {
+  container: roster / inline-size;
+  margin: 0 0 12px;
+  padding-top: 3px;
+}
+.pika-breakdown {
+  width: 100%;
+  margin: 0;
+  color: var(--text);
+}
+.pika-meter-track { position: relative; }
+.pika-meter-track > div:last-child {
+  height: 11px;
+  gap: 3px;
+}
+.pika-meter-track > div:last-child > span { display: none; }
+.pika-meter-track button {
+  min-width: 0;
+  padding: 0;
+  border: none;
+  line-height: 1;
+}
+.pika-meter-track button:only-of-type { opacity: 1 !important; }
+.pika-meter-track button::after {
+  content: "";
+  position: absolute;
+  inset: -11px 0;
+}
+.pika-breakdown button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pika-meter-track .pika-meter-tip, .pika-action-tip {
+  background: var(--text);
+  color: var(--surface);
+  border: 0;
+  border-radius: 11px;
+  box-shadow: 0 4px 14px #10264225;
+}
+.pika-meter-track .pika-meter-tip {
+  margin-bottom: 9px;
+  padding: 7px 11px;
+  font-size: .74rem;
+  font-weight: 650;
+}
+.pika-breakdown .pika-shift-keys {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+  margin-top: 13px;
+}
+.pika-shift-keys > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  gap: 5px;
+  padding: 4px 2px;
+  border: 1px solid var(--grid-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-raised) 75%, transparent);
+  color: var(--muted-strong);
+  font-size: clamp(.68rem, 3.5cqi, .8rem);
+  font-weight: 600;
+  opacity: 1;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.pika-shift-keys > button > span:first-child { flex-shrink: 0; }
+.pika-shift-keys [data-slot="digit-swap"] {
+  color: var(--text);
+  font-family: inherit;
+  font-size: .88rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.pika-shift-keys > button[aria-pressed="true"] {
+  border-color: var(--header-accent);
+  background: color-mix(in srgb, var(--header-accent) 10%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--header-accent);
+  color: var(--text);
+}
+@container roster (max-width: 305px) {
+  .pika-shift-keys > button { display: grid; grid-template-columns: auto auto; gap: 3px; }
+  .pika-shift-keys [data-slot="digit-swap"] { grid-column: 1 / -1; justify-self: center; }
+  .pika-shift-keys > button > span:first-child { width: 6px; height: 6px; }
+}
+.clear-shift-highlight {
+  flex-shrink: 0;
+  align-self: center;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--work-soft);
+  color: var(--work-strong);
+  font-weight: 700;
+  font-size: .75rem;
+}
+.legend-early { color: var(--shift-early-ink); }
+.month-grid[data-highlight="early"] { --shift-outline: var(--shift-early-ink); }
+.month-grid[data-highlight="late"] { --shift-outline: var(--shift-late-ink); }
+.month-grid[data-highlight="night"] { --shift-outline: var(--shift-night-ink); }
+.month-grid[data-highlight="rest"] { --shift-outline: var(--shift-rest-ink); }
+.month-grid .day-cell[data-shift-match="true"] {
+  outline: 2px solid var(--shift-outline);
+  outline-offset: -2px;
+  border-radius: 9px;
+}
+.month-grid .day-cell[data-shift-match="false"]:not(:focus-within, .today, .selected) {
+  filter: saturate(.35);
+  opacity: .58;
+}
+.pika-checklist-meter { padding-top: 4px; }
+.pika-checklist-meter .pika-meter-track > div:last-child,
+.pika-empty-track { height: 10px; }
+.pika-empty-track {
+  border-radius: 99px;
+  background-color: color-mix(in srgb, var(--checklist-accent) 13%, transparent);
+}
+.personal-checklist .checklist-filters {
+  display: grid;
+  grid-template-columns: .75fr 1.3fr 1fr;
+}
+.checklist-filters button:is([data-filter="pending"], [data-filter="done"])::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--checklist-accent);
+}
+.checklist-filters button[data-filter="pending"]::before { background: #ac98e9; }
+
+/* The Headless UI portal sits outside the calendar, so restore its active palette. */
+.pika-search-layer {
+  --accent: var(--work);
+  --accent-soft: var(--work-soft);
+}
+.pika-search-personal {
+  --accent: var(--personal);
+  --accent-soft: var(--personal-soft);
+}
+.pika-search-scrim { background-color: rgb(16 34 46 / .34); }
+.pika-search-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text);
+  border: 1px solid var(--grid);
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 95% 0, var(--accent-soft), transparent 45%), var(--surface-raised);
+  box-shadow: var(--shadow);
+}
+.pika-search-panel .pika-search-heading {
+  padding: 22px 20px 0;
+  align-items: center;
+  border: none;
+}
+.pika-search-heading h2 {
+  font-size: 1.45rem;
+  font-weight: 680;
+  line-height: 1.28;
+  letter-spacing: -.035em;
+}
+.pika-search-heading button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--grid-soft);
+  border-radius: 50%;
+  background: var(--surface-raised);
+}
+.pika-search-heading button svg { width: 19px; height: 19px; }
+.pika-search-panel .pika-search-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 20px 16px;
+}
+.pika-search-body .search-field {
+  flex-shrink: 0;
+  color: var(--muted-strong);
+  margin-block: 16px;
+}
+.pika-search-body .search-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.pika-search-body .search-field input {
+  font-size: 1rem;
+  min-width: 0;
+  color: var(--text);
+}
+.pika-search-body input::placeholder { color: var(--muted-strong); }
+.pika-search-body .search-results {
+  min-height: 0;
+  max-height: min(50dvh, 460px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  align-content: start;
+}
+.pika-search-body .search-result { padding: 4px; border-radius: 12px; }
+.pika-search-body .search-result:focus-visible { outline-offset: -2px; }
+.pika-search-body .result-copy span { color: var(--muted-strong); }
+.pika-search-body .empty-results { min-height: 132px; }
+.pika-more-results { margin: 8px 2px 2px; }
+.pika-reset-search, .pika-more-results {
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: .84rem;
+  font-weight: 700;
+}
+@media (max-width: 639.98px) {
+  .pika-search-layer .pika-search-viewport {
+    --search-top: max(12px, env(safe-area-inset-top));
+    --search-bottom: max(10px, env(safe-area-inset-bottom));
+    --search-room: calc(var(--search-height, 100dvh) - var(--search-top) - var(--search-bottom));
+    inset: calc(var(--search-offset, 0px) + var(--search-top)) 8px auto;
+    height: var(--search-room);
+  }
+  .pika-search-layer .pika-search-panel { max-height: var(--search-room); }
+  .pika-search-panel .pika-search-heading { padding: 28px 16px 0; }
+  .pika-search-panel .pika-search-body { padding-inline: 16px; }
+  .pika-search-panel > [aria-hidden="true"] > span { background: var(--grid); }
+  .pika-search-body .search-results { height: min(36dvh, 280px); }
+  .pika-search-body .search-results:has(.empty-results) { align-content: center; }
+}
+@media (max-height: 460px) {
+  .pika-search-panel .pika-search-heading { padding-block: 18px 0; }
+  .pika-search-heading .eyebrow { display: none; }
+  .pika-search-body .search-field { margin-block: 6px 8px; }
+  .pika-search-body .search-results:has(.empty-results) { align-content: start; }
+}
+@media (hover: hover) {
+  .pika-shift-keys > button:hover { border-color: var(--header-accent); }
+  .pika-search-body .search-result:hover, .pika-search-heading button:hover { background: var(--accent-soft); }
+}
+@media (hover: none) {
+  .pika-meter-track .pika-meter-tip { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pika-breakdown *, .pika-search-layer * { transition-duration: 0s; }
+}

@@ -12,11 +12,13 @@ A mobile-first shared calendar with separate **Work** and **Personal** modes. It
 - Distinct Early, Late, Night, and RD colors in the calendar, agenda, and search
 - Consecutive matching shifts join into one continuous ES, LS, NS, or RD bar
 - Scrollable monthly Work summary for all Night shifts, extensions, and RDOT
+- Tap Early, Late, Night or Rest in the Work summary to highlight those dates. Tap again or choose **Show all** to clear the highlight. Extensions and RDOT are counted under their base shift.
 - Expected salary forecast using the monthly Night allowance and overtime hours, hidden by default behind an eye toggle
 - Received salary panel below the Work summary: July work records August pay (including December → January), with Short, Match, or Exceed and the difference
 - Received salary and its expected-salary snapshot saved to shared D1 storage, with offline retry and protection against conflicting edits from another device
 - Work salary calculator for manual salary, Extension-day, and RDOT-day estimates
 - Add, edit, search, and delete events
+- Search the active calendar by title or note. **Show more** reveals older or later matches beyond the first 12 results.
 - Inclusive multi-day all-day events, overnight roster shifts, and notes
 - Swipe left or right to change months, or tap the centered month to use the device picker
 - Light appearance on desktop, mobile, and the installed app
@@ -44,6 +46,8 @@ The 24-day rotation follows six Early shifts, two rest days, six Night shifts, t
 Your preview dates and optional rotation change stay in this browser. **Clear preview** removes the draft. Estimates never change shared calendar entries, backups or salary calculations, and picking dates does not submit a leave request.
 
 ## Use the Personal checklist
+
+Tap either color in the progress bar to see Done or Pending tasks. Tap the same segment again to return to All. The bar always shows progress for the entire month.
 
 Switch to **Personal** and scroll below the calendar to the checklist for the displayed month. Use **Add task** to choose a category, enter a task, and optionally add a note. Tick the circle to mark a task Done, tap the pencil to edit, or delete and use **Undo** to restore it. All, Pending, and Done filters include category completion counts. Change the calendar month to open another month's list.
 

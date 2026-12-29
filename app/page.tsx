@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
+import { CalendarSearch, WorkShiftMeter } from "./generated/calendar-ui";
 import { SalaryReceivedPanel } from "./salary-received-panel";
 import { compareSalary, parseSalaryCents, salaryPayMonth } from "./salary-receipts";
 import { useSalaryReceipts } from "./use-salary-receipts";
@@ -36,6 +37,7 @@ import {
   inferRosterChoice,
   makeDateKey as makeRosterDateKey,
   makeMonthKey,
+  monthlyRosterMix,
   normalizeRosterCode,
   rosterShiftModifier,
   rosterShiftRunPosition,
@@ -45,6 +47,7 @@ import {
   workEditorShift,
   workEditorShiftDetails,
   type RosterChoice,
+  type RosterShiftTone,
   type WorkEditorModifier,
   type WorkEditorShift,
 } from "./roster-domain";
@@ -121,6 +124,7 @@ const STORAGE_KEY = "daymark-calendar-v1";
 const SETTINGS_KEY = "daymark-settings-v1";
 const SHARED_SYNC_MIGRATION_KEY = "daymark-shared-sync-migrated-v2";
 const STATIC_DATE = new Date(2000, 0, 1);
+const SEARCH_PAGE_SIZE = 12;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const SHORT_WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
@@ -224,6 +228,9 @@ function MonthlyShiftSummary({
   monthLabel,
   salaryMonthLabel,
   summary,
+  breakdown,
+  highlightedShift,
+  onHighlight,
   salaryForecast,
   salaryVisible,
   onToggleSalaryVisibility,
@@ -232,6 +239,9 @@ function MonthlyShiftSummary({
   monthLabel: string;
   salaryMonthLabel: string;
   summary: MonthlyShiftCounts;
+  breakdown: Record<RosterShiftTone, number>;
+  highlightedShift: RosterShiftTone | null;
+  onHighlight: (tone: RosterShiftTone | null) => void;
   salaryForecast: MonthlySalaryForecast;
   salaryVisible: boolean;
   onToggleSalaryVisibility: () => void;
@@ -243,7 +253,13 @@ function MonthlyShiftSummary({
           <p className="eyebrow">Monthly Work summary</p>
           <h2>{monthLabel}</h2>
         </div>
+        {highlightedShift && (
+          <button type="button" className="clear-shift-highlight" onClick={() => onHighlight(null)}>
+            Show all
+          </button>
+        )}
       </div>
+      <WorkShiftMeter counts={breakdown} selected={highlightedShift} onSelect={onHighlight} />
       <dl className="monthly-summary-counts">
         <div className="monthly-summary-stat summary-night">
           <dt>
@@ -374,7 +390,9 @@ function markSharedMigrationComplete() {
 export default function Home() {
   const [now, setNow] = useState(STATIC_DATE);
   const todayKey = dateKey(now);
-  const [view, setView] = useState({ year: now.getFullYear(), month: now.getMonth() });
+  const [view, setView] = useState<{ year: number; month: number; highlight?: RosterShiftTone }>({
+    year: now.getFullYear(), month: now.getMonth(),
+  });
   const workMonth = `${view.year}-${pad(view.month + 1)}`;
   const salaryReceipts = useSalaryReceipts(workMonth);
   const personalChecklist = usePersonalChecklist(workMonth);
@@ -405,6 +423,7 @@ export default function Home() {
   const [editor, setEditor] = useState<{ id?: string; draft: EventDraft } | null>(null);
   const [editorError, setEditorError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchLimit, setSearchLimit] = useState(SEARCH_PAGE_SIZE);
   const [toast, setToast] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const [rosterDialog, setRosterDialog] = useState<RosterDialogState | null>(null);
@@ -451,6 +470,9 @@ export default function Home() {
     return [...grouped.entries()].map(([year, files]) => ({ year, files }));
   }, [sharedRosterFiles]);
   const searchInput = useRef<HTMLInputElement>(null);
+  const searchList = useRef<HTMLDivElement>(null);
+  const selectedResultId = useRef<string | null>(null);
+  const agendaList = useRef<HTMLDivElement>(null);
   const editorTitleInput = useRef<HTMLInputElement>(null);
   const workEditorTitleSelect = useRef<HTMLSelectElement>(null);
   const menuCloseButton = useRef<HTMLButtonElement>(null);
@@ -541,12 +563,13 @@ export default function Home() {
       days: monthDays(date.getFullYear(), date.getMonth()),
       label: new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(date),
     };
-  }), [view]);
+  }), [view.year, view.month]);
   const swipePanels = useMemo(() => swipeMonths.map((panel) => {
     const monthKey = `${panel.year}-${pad(panel.month + 1)}`;
     return {
       ...panel,
       summary: countMonthlyWorkShifts(events, monthKey),
+      breakdown: monthlyRosterMix(events, monthKey),
       salaryForecast: calculateMonthlyExpectedSalary(events, monthKey, { salaryWithLaundry }),
       salaryMonthLabel: new Intl.DateTimeFormat("en", {
         month: "long",
@@ -554,6 +577,17 @@ export default function Home() {
       }).format(new Date(panel.year, panel.month + 1, 1)),
     };
   }), [events, salaryWithLaundry, swipeMonths]);
+  const currentBreakdown = swipePanels[1].breakdown;
+  const highlightedShift = activeCalendar === "work" && view.highlight && currentBreakdown[view.highlight]
+    ? view.highlight : null;
+
+  function highlightShift(tone: RosterShiftTone | null) {
+    setView(previous => ({ ...previous, highlight: tone ?? undefined }));
+    setAnnouncement(tone
+      ? `Highlighting ${tone === "rest" ? "rest days" : tone + " shifts"} on the calendar. ${currentBreakdown[tone]} entries. Select again to clear.`
+      : "Showing all shifts.");
+  }
+
   const sourceCalendar = isEstimate ? "work" : activeCalendar;
   const visibleEvents = useMemo(
     () => events.filter((event) => event.calendar === sourceCalendar),
@@ -616,15 +650,28 @@ export default function Home() {
   }).format(parseDateKey(`${salaryPayMonth(workMonth)}-01`));
 
   const searchResults = useMemo(() => {
+    if (!searchOpen) return [];
     const query = searchQuery.trim().toLowerCase();
     return visibleEvents
       .filter((event) => {
         if (!query) return eventEndDate(event) >= todayKey;
         return `${event.title} ${event.notes}`.toLowerCase().includes(query);
       })
-      .sort(sortEvents)
-      .slice(0, 12);
-  }, [searchQuery, todayKey, visibleEvents]);
+      .sort(sortEvents);
+  }, [searchOpen, searchQuery, todayKey, visibleEvents]);
+
+  function updateSearch(value: string) {
+    setSearchQuery(value);
+    setSearchLimit(SEARCH_PAGE_SIZE);
+    if (searchList.current) searchList.current.scrollTop = 0;
+  }
+
+  function showMoreResults() {
+    setSearchLimit(searchLimit + SEARCH_PAGE_SIZE);
+    requestAnimationFrame(() => {
+      searchList.current?.querySelectorAll<HTMLButtonElement>(".search-result")[searchLimit]?.focus();
+    });
+  }
 
   const rosterSummary = useMemo(() => {
     if (rosterDialog?.stage !== "review") return [];
@@ -992,8 +1039,30 @@ export default function Home() {
 
   useEffect(() => {
     if (!searchOpen) return;
-    const frame = requestAnimationFrame(() => searchInput.current?.focus());
-    return () => cancelAnimationFrame(frame);
+    const viewport = window.visualViewport;
+    function fitSearch() {
+      // The iOS keyboard can cover part of the layout viewport.
+      const layer = searchInput.current?.closest<HTMLElement>(".pika-search-viewport");
+      if (!layer || !viewport) return;
+      if (viewport.scale !== 1) {
+        layer.style.removeProperty("--search-height");
+        layer.style.removeProperty("--search-offset");
+        return;
+      }
+      layer.style.setProperty("--search-height", viewport.height + "px");
+      layer.style.setProperty("--search-offset", viewport.offsetTop + "px");
+    }
+    const frame = requestAnimationFrame(() => {
+      fitSearch();
+      searchInput.current?.focus({ preventScroll: true });
+    });
+    viewport?.addEventListener("resize", fitSearch);
+    viewport?.addEventListener("scroll", fitSearch);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport?.removeEventListener("resize", fitSearch);
+      viewport?.removeEventListener("scroll", fitSearch);
+    };
   }, [searchOpen]);
 
   useEffect(() => {
@@ -1227,6 +1296,7 @@ export default function Home() {
   }
 
   function openEventFromSearch(event: CalendarEvent) {
+    selectedResultId.current = event.id;
     const date = parseDateKey(event.date);
     if (isEstimate) {
       planner.setPicking(null);
@@ -1236,6 +1306,16 @@ export default function Home() {
     setSelectedDate(event.date);
     setSearchOpen(false);
     setAgendaOpen(true);
+  }
+
+  function focusSearchResult() {
+    const id = selectedResultId.current;
+    selectedResultId.current = null;
+    if (!id) return;
+    // Wait for the search focus trap to release before entering the agenda.
+    requestAnimationFrame(() => {
+      agendaList.current?.querySelector<HTMLButtonElement>(`[data-agenda-id="${CSS.escape(id)}"]`)?.focus();
+    });
   }
 
   function exportBackup() {
@@ -1722,7 +1802,10 @@ export default function Home() {
             </label>
           </div>
 
-          <button className="icon-button search-button" onClick={() => setSearchOpen(true)} aria-label="Search events">
+          <button className="icon-button search-button" onClick={() => {
+            updateSearch("");
+            setSearchOpen(true);
+          }} aria-label="Search events" aria-haspopup="dialog" aria-expanded={searchOpen}>
             <span className="search-glyph" aria-hidden="true" />
           </button>
         </div>
@@ -1758,6 +1841,7 @@ export default function Home() {
                   className={activeCalendar === kind ? "active" : ""}
                   onClick={() => {
                     setActiveCalendar(kind);
+                    if (view.highlight) setView({ year: view.year, month: view.month });
                     planner.setPicking(null);
                     if (kind !== "work") {
                       setSalaryCalculatorOpen(false);
@@ -1814,6 +1898,7 @@ export default function Home() {
               <div
                 className="month-swipe-panel"
                 aria-hidden={panel.offset !== 0}
+                inert={panel.offset !== 0}
                 key={`${panel.year}-${panel.month}`}
               >
                 <div className="month-card" role="grid" aria-label={`${panel.label} calendar`}>
@@ -1827,7 +1912,7 @@ export default function Home() {
                     ))}
                   </div>
 
-                  <div className="month-grid">
+                  <div className="month-grid" data-highlight={panel.offset === 0 ? highlightedShift : undefined}>
                     {Array.from({ length: 6 }, (_, weekIndex) => {
                       const week = panel.days.slice(weekIndex * 7, weekIndex * 7 + 7);
                       return (
@@ -1867,6 +1952,9 @@ export default function Home() {
                               shiftRun.continuesNext;
                             const shiftRunClass = `${joinsPrevious ? " shift-run-continues-previous" : ""}${joinsNext ? " shift-run-continues-next" : ""}`;
                             const isOutside = day.getMonth() !== panel.month;
+                            const shiftMatch = panel.offset === 0 && highlightedShift && !isOutside
+                              ? dayEvents.some(event => event.date === key && rosterShiftTone(event.title) === highlightedShift)
+                              : undefined;
                             const spokenDate = new Intl.DateTimeFormat("en", {
                               weekday: "long",
                               month: "long",
@@ -1877,6 +1965,7 @@ export default function Home() {
                               <div
                                 className={`day-cell${primaryShiftClass}${shiftRunClass}${dayHasRemark ? " has-remark" : ""}${isOutside ? " outside" : ""}${isToday ? " today" : ""}${isSelected ? " selected" : ""}`}
                                 role="gridcell"
+                                data-shift-match={shiftMatch}
                                 aria-selected={isSelected}
                                 key={key}
                               >
@@ -1887,7 +1976,7 @@ export default function Home() {
                                   onDoubleClick={() => openCreate(key)}
                                   onKeyDown={(event) => handleDayKey(event, day)}
                                   tabIndex={panel.offset === 0 && isSelected ? 0 : -1}
-                                  aria-label={`${spokenDate}, ${dayEvents.length} event${dayEvents.length === 1 ? "" : "s"}`}
+                                  aria-label={`${spokenDate}, ${dayEvents.length} event${dayEvents.length === 1 ? "" : "s"}${shiftMatch ? ", highlighted " + highlightedShift : ""}`}
                                 >
                                   <span className="day-number">{day.getDate()}</span>
                                   {dayHasRemark && <span className="day-remark-dot" aria-hidden="true" />}
@@ -1941,6 +2030,7 @@ export default function Home() {
                   {isEstimate && <EstimateLegend planner={planner} current={panel.offset === 0} />}
                   {activeCalendar === "work" && (
                     <div className="shift-legend" aria-label="Shift legend">
+                      <span><i className="shift-legend-dot legend-early" aria-hidden="true" />ES Early</span>
                       <span><i className="shift-legend-dot legend-late" aria-hidden="true" />LS Late</span>
                       <span><i className="shift-legend-dot legend-night" aria-hidden="true" />NS Night</span>
                       <span><i className="shift-legend-dot legend-rest" aria-hidden="true" />RD Rest</span>
@@ -1955,6 +2045,9 @@ export default function Home() {
                     monthLabel={panel.label}
                     salaryMonthLabel={panel.salaryMonthLabel}
                     summary={panel.summary}
+                    breakdown={panel.breakdown}
+                    highlightedShift={panel.offset === 0 ? highlightedShift : null}
+                    onHighlight={highlightShift}
                     salaryForecast={panel.salaryForecast}
                     salaryVisible={salaryAmountsVisible}
                     onToggleSalaryVisibility={() => setSalaryAmountsVisible((visible) => !visible)}
@@ -2051,12 +2144,13 @@ export default function Home() {
             </div>
             <button className="close-button agenda-close" onClick={() => setAgendaOpen(false)} aria-label="Close agenda">×</button>
           </div>
-          <div className="agenda-list">
+          <div className="agenda-list" ref={agendaList}>
             {selectedEvents.length ? (
               selectedEvents.map((calendarEvent) => {
                 const remark = eventDisplayRemark(calendarEvent);
                 return (
-                  <button className={`agenda-event${eventShiftClass(calendarEvent)}`} key={calendarEvent.id} onClick={() => openEdit(calendarEvent)}>
+                  <button className={`agenda-event${eventShiftClass(calendarEvent)}`} key={calendarEvent.id}
+                    data-agenda-id={calendarEvent.id} onClick={() => openEdit(calendarEvent)}>
                     <span className="agenda-time">{eventTimeLabel(calendarEvent)}</span>
                     <span className="agenda-event-body">
                       <strong>{calendarEvent.title}</strong>
@@ -2085,6 +2179,9 @@ export default function Home() {
               monthLabel={monthLabel}
               salaryMonthLabel={salaryMonthLabel}
               summary={monthlyShiftSummary}
+              breakdown={currentBreakdown}
+              highlightedShift={highlightedShift}
+              onHighlight={highlightShift}
               salaryForecast={monthlySalaryForecast}
               salaryVisible={salaryAmountsVisible}
               onToggleSalaryVisibility={() => setSalaryAmountsVisible((visible) => !visible)}
@@ -2322,37 +2419,51 @@ export default function Home() {
         </div>
       )}
 
-      {searchOpen && (
-        <div className="overlay centered-overlay">
-          <button className="overlay-dismiss" onClick={() => setSearchOpen(false)} aria-label="Close search" />
-          <section className="dialog search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title" tabIndex={-1} onKeyDown={trapDialogFocus}>
-            <div className="dialog-header">
-              <div><p className="eyebrow">{sourceCalendar} calendar</p><h2 id="search-title">Find an event</h2></div>
-              <button className="close-button" onClick={() => setSearchOpen(false)} aria-label="Close search">×</button>
+      <CalendarSearch open={searchOpen} onOpenChange={setSearchOpen} onExitComplete={focusSearchResult} calendar={sourceCalendar}>
+        <label className="search-field">
+          <span className="visually-hidden">Search titles and notes</span>
+          <span className="search-glyph" aria-hidden="true" />
+          <input ref={searchInput} type="search" data-autofocus="" value={searchQuery}
+            onChange={(event) => updateSearch(event.target.value)}
+            placeholder="Search titles and notes" />
+        </label>
+        <p className="result-label" role="status">
+          {searchQuery.trim() ? "Results" : "Upcoming"}
+          {searchResults.length > 0 && <span> · {searchResults.length > searchLimit
+            ? `${searchLimit} of ${searchResults.length}` : searchResults.length}</span>}
+        </p>
+        <div className="search-results" ref={searchList}>
+          {searchOpen && (searchResults.length ? searchResults.slice(0, searchLimit).map((calendarEvent) => (
+            <button type="button" key={calendarEvent.id} className={`search-result${eventShiftClass(calendarEvent)}`}
+              onClick={() => openEventFromSearch(calendarEvent)}>
+              <span className="result-date">
+                <strong>{parseDateKey(calendarEvent.date).getDate()}</strong>
+                <span>{new Intl.DateTimeFormat("en", { month: "short" }).format(parseDateKey(calendarEvent.date))}</span>
+              </span>
+              <span className="result-copy">
+                <strong>{calendarEvent.title}</strong>
+                <span>{eventTimeLabel(calendarEvent)} · {parseDateKey(calendarEvent.date).getFullYear()}</span>
+              </span>
+              <span aria-hidden="true">›</span>
+            </button>
+          )) : (
+            <div className="empty-results">
+              <p>{searchQuery.trim() ? "No matching events" : "No upcoming events"}</p>
+              {searchQuery.trim() ? (
+                <button type="button" className="pika-reset-search" onClick={() => {
+                  updateSearch("");
+                  searchInput.current?.focus();
+                }}>Clear search</button>
+              ) : <span>Search by title or note to find past events.</span>}
             </div>
-            <label className="search-field">
-              <span className="visually-hidden">Search titles and notes</span>
-              <span className="search-glyph" aria-hidden="true" />
-              <input ref={searchInput} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search titles and notes" />
-            </label>
-            <p className="result-label">{searchQuery ? "Results" : "Upcoming"}</p>
-            <div className="search-results">
-              {searchResults.length ? searchResults.map((calendarEvent) => (
-                <button key={calendarEvent.id} className={`search-result${eventShiftClass(calendarEvent)}`} onClick={() => openEventFromSearch(calendarEvent)}>
-                  <span className="result-date">
-                    <strong>{parseDateKey(calendarEvent.date).getDate()}</strong>
-                    <span>{new Intl.DateTimeFormat("en", { month: "short" }).format(parseDateKey(calendarEvent.date))}</span>
-                  </span>
-                  <span className="result-copy"><strong>{calendarEvent.title}</strong><span>{eventTimeLabel(calendarEvent)}</span></span>
-                  <span aria-hidden="true">›</span>
-                </button>
-              )) : (
-                <div className="empty-results"><p>No matching events</p><span>Try another phrase or add a new event.</span></div>
-              )}
-            </div>
-          </section>
+          ))}
+          {searchResults.length > searchLimit && (
+            <button type="button" className="pika-more-results" onClick={showMoreResults}>
+              Show {Math.min(SEARCH_PAGE_SIZE, searchResults.length - searchLimit)} more
+            </button>
+          )}
         </div>
-      )}
+      </CalendarSearch>
 
       {salaryCalculatorOpen && (
         <div className="overlay centered-overlay salary-calculator-overlay">

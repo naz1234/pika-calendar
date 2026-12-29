@@ -6,6 +6,7 @@ import {
   type ChecklistMutation, type ChecklistTask,
 } from "./personal-checklist";
 import type { ChecklistEntry } from "./personal-checklist-sync";
+import { ChecklistMeter } from "./generated/calendar-ui";
 
 function Icon({ name }: { name: ChecklistCategory | "edit" | "delete" | "plus" }) {
   const paths = {
@@ -111,11 +112,9 @@ export function PersonalChecklistPanel({ month, monthLabel, entry, onChange }: {
         }} aria-label="Add checklist task" aria-expanded={Boolean(editor)}><Icon name="plus" /><span>Add task</span></button>
       </div>
       <div className="checklist-summary"><span>{done} / {tasks.length} done</span><span className="checklist-save-status" role="status">{statusText}</span></div>
-      <div className="checklist-progress" role="progressbar" aria-label="Checklist completion" aria-valuemin={0} aria-valuemax={tasks.length || 1} aria-valuenow={done}>
-        <span style={{ width: `${tasks.length ? done / tasks.length * 100 : 0}%` }} />
-      </div>
+      <ChecklistMeter total={tasks.length} done={done} filter={filter} onFilter={setFilter} />
       <div className="checklist-filters" role="group" aria-label="Filter checklist tasks">
-        {(["all", "pending", "done"] as const).map((value) => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
+        {(["all", "pending", "done"] as const).map((value) => <button type="button" key={value} data-filter={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
           {value === "all" ? "All" : value === "pending" ? "Pending" : "Done"}<span>{value === "all" ? tasks.length : value === "pending" ? tasks.length - done : done}</span>
         </button>)}
       </div>

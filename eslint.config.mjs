@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "work/**",
     "outputs/**",
     "public/ocr/**",
+    "tools/calendar-ui/.beui/**",
+    "app/generated/calendar-ui.js",
     "next-env.d.ts",
   ]),
   eslint.configs.recommended,

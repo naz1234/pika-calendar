@@ -8,16 +8,22 @@
   "scripts": {
     "dev": "vite",
     "build": "vinext build && node scripts/prepare-static-output.mjs",
+    "build:calendar-ui": "node tools/calendar-ui/build.mjs",
     "start": "vinext start",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs tests/roster-domain.test.mjs tests/work-estimate.test.mjs tests/roster-merge.test.mjs tests/roster-reader.test.mjs tests/roster-pdf-domain.test.mjs tests/roster-file-store.test.mjs tests/roster-cloud-store.test.mjs tests/roster-files-api.test.mjs tests/shift-summary.test.mjs tests/sync-client.test.mjs tests/calendar-api.test.mjs tests/calendar-store.test.mjs tests/salary-receipts.test.mjs tests/personal-checklist.test.mjs",
+    "test": "npm run build && node --test tests/rendered-html.test.mjs tests/calendar-ui.test.mjs tests/roster-domain.test.mjs tests/work-estimate.test.mjs tests/roster-merge.test.mjs tests/roster-reader.test.mjs tests/roster-pdf-domain.test.mjs tests/roster-file-store.test.mjs tests/roster-cloud-store.test.mjs tests/roster-files-api.test.mjs tests/shift-summary.test.mjs tests/sync-client.test.mjs tests/calendar-api.test.mjs tests/calendar-store.test.mjs tests/salary-receipts.test.mjs tests/personal-checklist.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
+    "@headlessui/react": "2.2.10",
+    "clsx": "2.1.1",
     "drizzle-orm": "0.45.2",
+    "lucide-react": "0.475.0",
+    "motion": "15.0.3",
     "pdfjs-dist": "5.4.624",
     "react": "19.2.6",
     "react-dom": "19.2.6",
+    "tailwind-merge": "3.7.3",
     "tesseract.js": "7.0.0"
   },
   "devDependencies": {
@@ -30,6 +36,7 @@
     "@vitejs/plugin-react": "6.0.2",
     "@vitejs/plugin-rsc": "0.5.26",
     "drizzle-kit": "0.31.10",
+    "esbuild": "0.28.0",
     "eslint": "9.39.4",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react": "7.37.5",
