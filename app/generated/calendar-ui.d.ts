@@ -1,11 +1,4 @@
 import type { ReactElement, ReactNode } from "react";
-import type { RosterShiftTone } from "../roster-domain";
-
-export function WorkShiftMeter(props: {
-  counts: Record<RosterShiftTone, number>;
-  selected: RosterShiftTone | null;
-  onSelect: (tone: RosterShiftTone | null) => void;
-}): ReactElement | null;
 
 export function ChecklistMeter(props: {
   total: number;

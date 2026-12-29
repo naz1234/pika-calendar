@@ -248,21 +248,6 @@ export function rosterShiftTone(title: string): RosterShiftTone | "" {
   return (shift?.[1] as RosterShiftTone | undefined) ?? "";
 }
 
-/** Each roster entry belongs to its starting month. Extensions and RDOT
- * use their base shift, just like the corresponding calendar tiles. */
-export function monthlyRosterMix(
-  events: readonly { calendar: string; title: string; date: string }[],
-  month: string,
-): Record<RosterShiftTone, number> {
-  const counts = { early: 0, late: 0, night: 0, rest: 0 };
-  for (const event of events) {
-    if (event.calendar !== "work" || !event.date.startsWith(month + "-")) continue;
-    const tone = rosterShiftTone(event.title);
-    if (tone) counts[tone]++;
-  }
-  return counts;
-}
-
 /** Identifies overtime roster entries so the month view can distinguish them from regular shifts. */
 export function rosterShiftModifier(title: string): "extension" | "rdot" | "" {
   const normalized = String(title ?? "").trim().toLowerCase().replace(/\s+/gu, " ");

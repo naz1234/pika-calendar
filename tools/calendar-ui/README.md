@@ -1,6 +1,6 @@
 # Pika Calendar controls
 
-The Work roster and Personal checklist share beUI Pro’s `segmented-meter`. The search dialog uses `animated-modal` and its built-in `morphic-tooltip` close control. The host page owns the selected date, search results, shift highlights and checklist filter. No calendar records are passed to a registry or analytics service.
+The Personal checklist uses beUI Pro’s `segmented-meter`. The search dialog uses `animated-modal` and its built-in `morphic-tooltip` close control. The host page owns the selected date, search results and checklist filter. No calendar records are passed to a registry or analytics service.
 
 ## Normal build
 

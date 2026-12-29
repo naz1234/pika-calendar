@@ -13,7 +13,7 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { CalendarSearch, WorkShiftMeter } from "./generated/calendar-ui";
+import { CalendarSearch } from "./generated/calendar-ui";
 import { SalaryReceivedPanel } from "./salary-received-panel";
 import { compareSalary, parseSalaryCents, salaryPayMonth } from "./salary-receipts";
 import { useSalaryReceipts } from "./use-salary-receipts";
@@ -37,7 +37,6 @@ import {
   inferRosterChoice,
   makeDateKey as makeRosterDateKey,
   makeMonthKey,
-  monthlyRosterMix,
   normalizeRosterCode,
   rosterShiftModifier,
   rosterShiftRunPosition,
@@ -47,7 +46,6 @@ import {
   workEditorShift,
   workEditorShiftDetails,
   type RosterChoice,
-  type RosterShiftTone,
   type WorkEditorModifier,
   type WorkEditorShift,
 } from "./roster-domain";
@@ -228,9 +226,6 @@ function MonthlyShiftSummary({
   monthLabel,
   salaryMonthLabel,
   summary,
-  breakdown,
-  highlightedShift,
-  onHighlight,
   salaryForecast,
   salaryVisible,
   onToggleSalaryVisibility,
@@ -239,9 +234,6 @@ function MonthlyShiftSummary({
   monthLabel: string;
   salaryMonthLabel: string;
   summary: MonthlyShiftCounts;
-  breakdown: Record<RosterShiftTone, number>;
-  highlightedShift: RosterShiftTone | null;
-  onHighlight: (tone: RosterShiftTone | null) => void;
   salaryForecast: MonthlySalaryForecast;
   salaryVisible: boolean;
   onToggleSalaryVisibility: () => void;
@@ -253,13 +245,7 @@ function MonthlyShiftSummary({
           <p className="eyebrow">Monthly Work summary</p>
           <h2>{monthLabel}</h2>
         </div>
-        {highlightedShift && (
-          <button type="button" className="clear-shift-highlight" onClick={() => onHighlight(null)}>
-            Show all
-          </button>
-        )}
       </div>
-      <WorkShiftMeter counts={breakdown} selected={highlightedShift} onSelect={onHighlight} />
       <dl className="monthly-summary-counts">
         <div className="monthly-summary-stat summary-night">
           <dt>
@@ -390,9 +376,7 @@ function markSharedMigrationComplete() {
 export default function Home() {
   const [now, setNow] = useState(STATIC_DATE);
   const todayKey = dateKey(now);
-  const [view, setView] = useState<{ year: number; month: number; highlight?: RosterShiftTone }>({
-    year: now.getFullYear(), month: now.getMonth(),
-  });
+  const [view, setView] = useState({ year: now.getFullYear(), month: now.getMonth() });
   const workMonth = `${view.year}-${pad(view.month + 1)}`;
   const salaryReceipts = useSalaryReceipts(workMonth);
   const personalChecklist = usePersonalChecklist(workMonth);
@@ -569,7 +553,6 @@ export default function Home() {
     return {
       ...panel,
       summary: countMonthlyWorkShifts(events, monthKey),
-      breakdown: monthlyRosterMix(events, monthKey),
       salaryForecast: calculateMonthlyExpectedSalary(events, monthKey, { salaryWithLaundry }),
       salaryMonthLabel: new Intl.DateTimeFormat("en", {
         month: "long",
@@ -577,17 +560,6 @@ export default function Home() {
       }).format(new Date(panel.year, panel.month + 1, 1)),
     };
   }), [events, salaryWithLaundry, swipeMonths]);
-  const currentBreakdown = swipePanels[1].breakdown;
-  const highlightedShift = activeCalendar === "work" && view.highlight && currentBreakdown[view.highlight]
-    ? view.highlight : null;
-
-  function highlightShift(tone: RosterShiftTone | null) {
-    setView(previous => ({ ...previous, highlight: tone ?? undefined }));
-    setAnnouncement(tone
-      ? `Highlighting ${tone === "rest" ? "rest days" : tone + " shifts"} on the calendar. ${currentBreakdown[tone]} entries. Select again to clear.`
-      : "Showing all shifts.");
-  }
-
   const sourceCalendar = isEstimate ? "work" : activeCalendar;
   const visibleEvents = useMemo(
     () => events.filter((event) => event.calendar === sourceCalendar),
@@ -1841,7 +1813,6 @@ export default function Home() {
                   className={activeCalendar === kind ? "active" : ""}
                   onClick={() => {
                     setActiveCalendar(kind);
-                    if (view.highlight) setView({ year: view.year, month: view.month });
                     planner.setPicking(null);
                     if (kind !== "work") {
                       setSalaryCalculatorOpen(false);
@@ -1912,7 +1883,7 @@ export default function Home() {
                     ))}
                   </div>
 
-                  <div className="month-grid" data-highlight={panel.offset === 0 ? highlightedShift : undefined}>
+                  <div className="month-grid">
                     {Array.from({ length: 6 }, (_, weekIndex) => {
                       const week = panel.days.slice(weekIndex * 7, weekIndex * 7 + 7);
                       return (
@@ -1952,9 +1923,6 @@ export default function Home() {
                               shiftRun.continuesNext;
                             const shiftRunClass = `${joinsPrevious ? " shift-run-continues-previous" : ""}${joinsNext ? " shift-run-continues-next" : ""}`;
                             const isOutside = day.getMonth() !== panel.month;
-                            const shiftMatch = panel.offset === 0 && highlightedShift && !isOutside
-                              ? dayEvents.some(event => event.date === key && rosterShiftTone(event.title) === highlightedShift)
-                              : undefined;
                             const spokenDate = new Intl.DateTimeFormat("en", {
                               weekday: "long",
                               month: "long",
@@ -1965,7 +1933,6 @@ export default function Home() {
                               <div
                                 className={`day-cell${primaryShiftClass}${shiftRunClass}${dayHasRemark ? " has-remark" : ""}${isOutside ? " outside" : ""}${isToday ? " today" : ""}${isSelected ? " selected" : ""}`}
                                 role="gridcell"
-                                data-shift-match={shiftMatch}
                                 aria-selected={isSelected}
                                 key={key}
                               >
@@ -1976,7 +1943,7 @@ export default function Home() {
                                   onDoubleClick={() => openCreate(key)}
                                   onKeyDown={(event) => handleDayKey(event, day)}
                                   tabIndex={panel.offset === 0 && isSelected ? 0 : -1}
-                                  aria-label={`${spokenDate}, ${dayEvents.length} event${dayEvents.length === 1 ? "" : "s"}${shiftMatch ? ", highlighted " + highlightedShift : ""}`}
+                                  aria-label={`${spokenDate}, ${dayEvents.length} event${dayEvents.length === 1 ? "" : "s"}`}
                                 >
                                   <span className="day-number">{day.getDate()}</span>
                                   {dayHasRemark && <span className="day-remark-dot" aria-hidden="true" />}
@@ -2045,9 +2012,6 @@ export default function Home() {
                     monthLabel={panel.label}
                     salaryMonthLabel={panel.salaryMonthLabel}
                     summary={panel.summary}
-                    breakdown={panel.breakdown}
-                    highlightedShift={panel.offset === 0 ? highlightedShift : null}
-                    onHighlight={highlightShift}
                     salaryForecast={panel.salaryForecast}
                     salaryVisible={salaryAmountsVisible}
                     onToggleSalaryVisibility={() => setSalaryAmountsVisible((visible) => !visible)}
@@ -2179,9 +2143,6 @@ export default function Home() {
               monthLabel={monthLabel}
               salaryMonthLabel={salaryMonthLabel}
               summary={monthlyShiftSummary}
-              breakdown={currentBreakdown}
-              highlightedShift={highlightedShift}
-              onHighlight={highlightShift}
               salaryForecast={monthlySalaryForecast}
               salaryVisible={salaryAmountsVisible}
               onToggleSalaryVisibility={() => setSalaryAmountsVisible((visible) => !visible)}

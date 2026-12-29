@@ -23,6 +23,19 @@ test("exports a deployable static calendar", async () => {
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Starter Project/i);
 });
 
+test("the Work summary goes straight from the month to three totals and the salary forecast", async () => {
+  const source = await readFile(path.join(projectRoot, "app", "page.tsx"), "utf8");
+  const summary = source.match(/function MonthlyShiftSummary\([\s\S]+?<\/section>/)?.[0];
+  assert.ok(summary);
+  assert.match(summary, /<h2>\{monthLabel\}<\/h2>\s*<\/div>\s*<\/div>\s*<dl className="monthly-summary-counts">/);
+  assert.deepEqual(
+    [...summary.matchAll(/className="summary-stat-label">([^<]+)/g)].map(match => match[1]),
+    ["Night shifts", "Extensions", "RDOT"],
+  );
+  assert.match(summary, /<\/dl>\s*<div className="monthly-salary-card">/);
+  assert.doesNotMatch(source, /WorkShiftMeter|data-shift-match|clear-shift-highlight/);
+});
+
 test("the calendar stays light independently of saved or device appearance preferences", async () => {
   const [page, globals, checklist, estimate] = await Promise.all(
     ["page.tsx", "globals.css", "personal-checklist.css", "work-estimate.css"]
@@ -391,7 +404,7 @@ test("ships automatic shared sync, roster import, and installable app assets", a
   assert.match(pikaMobileTheme, /\.summary-mobile\.monthly-shift-summary\s*\{[^}]*#d7a8d8/s);
   assert.match(pikaMobileTheme, /\.salary-received-panel\.summary-mobile\s*\{[^}]*#9acf94/s);
   assert.match(pikaMobileTheme, /\.agenda-add,[\s\S]*?\.primary-button,[\s\S]*?\.personal-day-add\s*\{[^}]*linear-gradient\(135deg, #287444, #205c38\)/s);
-  assert.match(serviceWorker, /my-calendar-v66/);
+  assert.match(serviceWorker, /my-calendar-v67/);
   assert.match(serviceWorker, /includeUncontrolled: true/);
   assert.match(serviceWorker, /try[\s\S]*?await client\.navigate\(client\.url\);[\s\S]*?catch/);
   assert.match(serviceWorker, /client\.navigate\(client\.url\)/);
