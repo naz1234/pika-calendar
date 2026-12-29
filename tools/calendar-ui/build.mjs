@@ -24,7 +24,7 @@ const result = await build({
   metafile: true,
 });
 const names = Object.values(result.metafile.outputs)[0].exports.sort();
-if (names.join(",") !== "CalendarSearch,ChecklistMeter,WorkShiftMeter") {
+if (names.join(",") !== "CalendarSearch,ChecklistMeter") {
   throw new Error("Only the finished calendar controls should be exported.");
 }
 const hash = createHash("sha256").update(readFileSync(entry, "utf8").replace(/\r\n/g, "\n")).digest("hex");

@@ -6,25 +6,8 @@ import test from "node:test";
 process.env.NODE_ENV = "production";
 const { createElement } = await import("react");
 const { renderToStaticMarkup } = await import("react-dom/server");
-const { CalendarSearch, WorkShiftMeter, ChecklistMeter } = await import("../app/generated/calendar-ui.js");
+const { CalendarSearch, ChecklistMeter } = await import("../app/generated/calendar-ui.js");
 const render = (component, props) => renderToStaticMarkup(createElement(component, props));
-
-test("the Work meter shows available shift categories and exposes the selected one", () => {
-  const html = render(WorkShiftMeter, {
-    counts: { early: 2, late: 0, night: 3, rest: 1 }, selected: "night", onSelect() {},
-  });
-  assert.match(html, /aria-label="Early: 2" aria-pressed="false"/);
-  assert.match(html, /aria-label="Night: 3" aria-pressed="true"/);
-  assert.match(html, /aria-label="Rest: 1"/);
-  assert.doesNotMatch(html, /Late: 0/);
-});
-
-test("an unrostered month has no empty highlight controls", () => {
-  const html = render(WorkShiftMeter, {
-    counts: { early: 0, late: 0, night: 0, rest: 0 }, selected: null, onSelect() {},
-  });
-  assert.equal(html, "");
-});
 
 test("a checklist filter keeps the full completion ratio and announces its state", () => {
   const html = render(ChecklistMeter, { total: 5, done: 2, filter: "pending", onFilter() {} });

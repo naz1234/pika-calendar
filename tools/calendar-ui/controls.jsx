@@ -1,25 +1,18 @@
 import { useState } from "react";
 import {
-  SegmentedMeter, SegmentedMeterTrack, SegmentedMeterLegend, SegmentedMeterTooltip,
+  SegmentedMeter, SegmentedMeterTrack, SegmentedMeterTooltip,
 } from "./.beui/components/charts/segmented-meter";
 import {
   AnimatedModal, AnimatedModalBody, AnimatedModalHeader, AnimatedModalTitle,
 } from "./.beui/components/motion/animated-modal";
 import { MorphicTooltipProvider } from "./.beui/components/premium/morphic-tooltip";
 
-const shiftKinds = [
-  { id: "early", label: "Early", color: "pika-early" },
-  { id: "late", label: "Late", color: "pika-late" },
-  { id: "night", label: "Night", color: "pika-night" },
-  { id: "rest", label: "Rest", color: "pika-rest" },
-];
-
-function Breakdown({ label, segments, selected, onSelect, children }) {
+function Breakdown({ segments, selected, onSelect }) {
   const [active, setActive] = useState(null);
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);
   return (
     <SegmentedMeter
-      label={label}
+      label="Filter checklist by progress"
       className="pika-breakdown"
       segments={segments}
       max={total}
@@ -36,22 +29,7 @@ function Breakdown({ label, segments, selected, onSelect, children }) {
           {segment => <span>{segment.label} · {segment.value} ({Math.round(segment.share * 100)}%)</span>}
         </SegmentedMeterTooltip>
       </SegmentedMeterTrack>
-      {children}
     </SegmentedMeter>
-  );
-}
-
-export function WorkShiftMeter({ counts, selected, onSelect }) {
-  const segments = shiftKinds.map(kind => ({ ...kind, value: counts[kind.id] }))
-    .filter(segment => segment.value > 0);
-  if (!segments.length) return null;
-  return (
-    <div className="pika-shift-meter">
-      <Breakdown label="Highlight shifts on the calendar" segments={segments}
-        selected={selected} onSelect={id => onSelect(id === selected ? null : id)}>
-        <SegmentedMeterLegend className="pika-shift-keys" />
-      </Breakdown>
-    </div>
   );
 }
 
@@ -66,7 +44,7 @@ export function ChecklistMeter({ total, done, filter, onFilter }) {
         aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={done}
         aria-valuetext={total ? done + " of " + total + " tasks done" : "No tasks"} />
       {total > 0 ? (
-        <Breakdown label="Filter checklist by progress" segments={segments}
+        <Breakdown segments={segments}
           selected={filter === "all" ? null : filter}
           onSelect={id => onFilter(filter === id ? "all" : id)} />
       ) : <div className="pika-empty-track" aria-hidden="true" />}

@@ -12,7 +12,6 @@ A mobile-first shared calendar with separate **Work** and **Personal** modes. It
 - Distinct Early, Late, Night, and RD colors in the calendar, agenda, and search
 - Consecutive matching shifts join into one continuous ES, LS, NS, or RD bar
 - Scrollable monthly Work summary for all Night shifts, extensions, and RDOT
-- Tap Early, Late, Night or Rest in the Work summary to highlight those dates. Tap again or choose **Show all** to clear the highlight. Extensions and RDOT are counted under their base shift.
 - Expected salary forecast using the monthly Night allowance and overtime hours, hidden by default behind an eye toggle
 - Received salary panel below the Work summary: July work records August pay (including December → January), with Short, Match, or Exceed and the difference
 - Received salary and its expected-salary snapshot saved to shared D1 storage, with offline retry and protection against conflicting edits from another device
