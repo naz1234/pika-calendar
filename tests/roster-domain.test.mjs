@@ -38,6 +38,7 @@ const {
   makeMonthKey,
   mobileEventCode,
   monthKey,
+  monthlyRosterMix,
   normalizeRosterCode,
   parseMonthKey,
   rosterShiftRunKey,
@@ -67,6 +68,24 @@ const expectedEvents = {
   "late-rdot": ["Late RDOT", false, "15:00", "23:30", false],
   "night-rdot": ["Night RDOT", false, "23:00", "07:30", true],
 };
+
+test("the monthly chart counts each base shift once, including extensions and RDOT", () => {
+  const items = ["early", "Early (EX)", " Late   RDOT ", "Night", "NIGHT (ex)", "Night RDOT", "RD"]
+    .map((title, index) => ({ calendar: "work", title, date: "2026-12-0" + (index + 1) }));
+  assert.deepEqual(monthlyRosterMix(items, "2026-12"), { early: 2, late: 1, night: 3, rest: 1 });
+});
+
+test("the mix excludes leave, appointments and Personal records and uses the duty start month", () => {
+  const events = [
+    { calendar: "work", title: "Night", date: "2026-12-31", endsNextDay: true },
+    { calendar: "work", title: "RD", date: "2027-01-01" },
+    { calendar: "personal", title: "Early", date: "2026-12-01" },
+    ...["AL", "SL", "Night meeting", "Late pickup"].map(title => ({ calendar: "work", title, date: "2026-12-11" })),
+  ];
+  assert.deepEqual(monthlyRosterMix(events, "2026-12"), { early: 0, late: 0, night: 1, rest: 0 });
+  assert.deepEqual(monthlyRosterMix(events, "2027-01"), { early: 0, late: 0, night: 0, rest: 1 });
+  assert.deepEqual(monthlyRosterMix(events, "2027-02"), { early: 0, late: 0, night: 0, rest: 0 });
+});
 
 test("offers every supported roster choice exactly once", () => {
   const offered = ROSTER_CHOICE_OPTIONS.map((option) => option.value);

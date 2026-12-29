@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+# Locally installed beUI registry files for the calendar UI build.
+/tools/calendar-ui/.beui/
 /.pnp
 .pnp.*
 .yarn/*
